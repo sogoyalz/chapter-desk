@@ -1,0 +1,10 @@
+[
+  {"id": "mock-en-1", "group": "mock-en-a", "split": "dev", "language": "en", "seed": 11, "plan": [["trailer", 425], ["kitchen", 290], ["football", 370], ["trailer", 300]]},
+  {"id": "mock-en-2", "group": "mock-en-a", "split": "dev", "language": "en", "seed": 12, "plan": [["travel", 1200]]},
+  {"id": "mock-hinglish-1", "group": "mock-hinglish-a", "split": "dev", "language": "hinglish", "seed": 13, "plan": [["trailer", 295], ["cricket", 495], ["khana", 360]]},
+  {"id": "mock-hi-1", "group": "mock-hi-a", "split": "dev", "language": "hi", "seed": 14, "plan": [["film", 345], ["kheti", 425], ["padhai", 300]]},
+  {"id": "mock-en-3", "group": "mock-en-b", "split": "held-out", "language": "en", "seed": 21, "plan": [["football", 250], ["travel", 595], ["kitchen", 420]]},
+  {"id": "mock-hinglish-2", "group": "mock-hinglish-b", "split": "held-out", "language": "hinglish", "seed": 22, "plan": [["phone", 420], ["khana", 305], ["cricket", 290], ["phone", 240]]},
+  {"id": "mock-hinglish-3", "group": "mock-hinglish-b", "split": "held-out", "language": "hinglish", "seed": 23, "plan": [["cricket", 1200]]},
+  {"id": "mock-hi-2", "group": "mock-hi-b", "split": "held-out", "language": "hi", "seed": 24, "plan": [["padhai", 490], ["film", 295], ["kheti", 360]]}
+]

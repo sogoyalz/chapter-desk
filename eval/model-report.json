@@ -1,0 +1,164 @@
+{
+  "books, 5–15 min topics": {
+    "episodes": 12,
+    "lexical-2": {
+      "matched": 105,
+      "reference": 138,
+      "predicted": 132,
+      "precision": 0.7954545454545454,
+      "recall": 0.7608695652173914,
+      "f1": 0.7777777777777778,
+      "medianErrorSec": 0,
+      "p90ErrorSec": 15,
+      "bothEmpty": 0,
+      "falseCutsPerHour": 1.125
+    },
+    "e5-small-1": {
+      "matched": 126,
+      "reference": 138,
+      "predicted": 145,
+      "precision": 0.8689655172413793,
+      "recall": 0.9130434782608695,
+      "f1": 0.8904593639575972,
+      "medianErrorSec": 0,
+      "p90ErrorSec": 15,
+      "bothEmpty": 0,
+      "falseCutsPerHour": 0.7916666666666666
+    }
+  },
+  "books, 2–5 min topics": {
+    "episodes": 12,
+    "lexical-2": {
+      "matched": 101,
+      "reference": 199,
+      "predicted": 115,
+      "precision": 0.8782608695652174,
+      "recall": 0.507537688442211,
+      "f1": 0.643312101910828,
+      "medianErrorSec": 0,
+      "p90ErrorSec": 20,
+      "bothEmpty": 0,
+      "falseCutsPerHour": 1.1666666666666667
+    },
+    "e5-small-1": {
+      "matched": 127,
+      "reference": 199,
+      "predicted": 132,
+      "precision": 0.9621212121212122,
+      "recall": 0.6381909547738693,
+      "f1": 0.7673716012084593,
+      "medianErrorSec": 0,
+      "p90ErrorSec": 15,
+      "bothEmpty": 0,
+      "falseCutsPerHour": 0.4166666666666667
+    }
+  },
+  "books, one topic": {
+    "episodes": 12,
+    "lexical-2": {
+      "matched": 0,
+      "reference": 0,
+      "predicted": 35,
+      "precision": 0,
+      "recall": null,
+      "f1": 0,
+      "medianErrorSec": null,
+      "p90ErrorSec": null,
+      "bothEmpty": 5,
+      "falseCutsPerHour": 2.9166666666666665
+    },
+    "e5-small-1": {
+      "matched": 0,
+      "reference": 0,
+      "predicted": 19,
+      "precision": 0,
+      "recall": null,
+      "f1": 0,
+      "medianErrorSec": null,
+      "p90ErrorSec": null,
+      "bothEmpty": 4,
+      "falseCutsPerHour": 1.5833333333333333
+    }
+  },
+  "mock en": {
+    "episodes": 3,
+    "lexical-2": {
+      "matched": 5,
+      "reference": 5,
+      "predicted": 5,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1,
+      "medianErrorSec": 15,
+      "p90ErrorSec": 25,
+      "bothEmpty": 1,
+      "falseCutsPerHour": 0
+    },
+    "e5-small-1": {
+      "matched": 5,
+      "reference": 5,
+      "predicted": 5,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1,
+      "medianErrorSec": 5,
+      "p90ErrorSec": 15,
+      "bothEmpty": 1,
+      "falseCutsPerHour": 0
+    }
+  },
+  "mock hinglish": {
+    "episodes": 3,
+    "lexical-2": {
+      "matched": 5,
+      "reference": 5,
+      "predicted": 5,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1,
+      "medianErrorSec": 10,
+      "p90ErrorSec": 20,
+      "bothEmpty": 1,
+      "falseCutsPerHour": 0
+    },
+    "e5-small-1": {
+      "matched": 5,
+      "reference": 5,
+      "predicted": 5,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1,
+      "medianErrorSec": 10,
+      "p90ErrorSec": 20,
+      "bothEmpty": 1,
+      "falseCutsPerHour": 0
+    }
+  },
+  "mock hi": {
+    "episodes": 2,
+    "lexical-2": {
+      "matched": 4,
+      "reference": 4,
+      "predicted": 4,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1,
+      "medianErrorSec": 15,
+      "p90ErrorSec": 20,
+      "bothEmpty": 0,
+      "falseCutsPerHour": 0
+    },
+    "e5-small-1": {
+      "matched": 4,
+      "reference": 4,
+      "predicted": 4,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1,
+      "medianErrorSec": 15,
+      "p90ErrorSec": 20,
+      "bothEmpty": 0,
+      "falseCutsPerHour": 0
+    }
+  }
+}

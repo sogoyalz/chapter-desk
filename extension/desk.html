@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter Desk</title>
+<link rel="stylesheet" href="desk.css">
+<header>
+  <h1>Chapter Desk</h1>
+  <p id="target"></p>
+</header>
+<main>
+  <section id="saved" class="notice" hidden>
+    <p id="saved-text"></p>
+    <button id="saved-open" type="button">Open saved chapters</button>
+    <button id="saved-delete" type="button" class="quiet">Delete them</button>
+  </section>
+
+  <section aria-labelledby="source-title">
+    <h2 id="source-title">Transcript</h2>
+    <label for="raw">Paste timed text, SRT or WebVTT that you have permission to use.</label>
+    <textarea id="raw" rows="8" spellcheck="false" placeholder="0:00 Opening remarks&#10;0:12 Today’s topics…"></textarea>
+    <div class="bar">
+      <label class="file button quiet">Choose a file<input id="file" type="file" accept=".srt,.vtt,.txt,text/plain,text/vtt"></label>
+      <label>Shortest chapter
+        <select id="gap"><option value="90">1½ minutes</option><option value="150">2½ minutes</option><option value="240">4 minutes</option></select>
+      </label>
+      <span class="push"></span>
+      <button id="clear" type="button" class="quiet">Clear</button>
+      <button id="run" type="button">Generate chapters</button>
+      <button id="cancel" type="button" hidden>Cancel</button>
+    </div>
+    <label class="check"><input id="model" type="checkbox" checked aria-describedby="model-note"> Use the language model</label>
+    <p id="model-note" class="hint">The model finds more topic changes but takes longer. Without it, chapters come from word matching.</p>
+    <p id="status" role="status"></p>
+    <details id="check" hidden>
+      <summary id="check-title"></summary>
+      <ul id="warnings"></ul>
+      <ol id="cue-preview" class="cues"></ol>
+    </details>
+  </section>
+
+  <section id="preview" class="notice" aria-labelledby="preview-title" hidden>
+    <h2 id="preview-title" tabindex="-1">Replace your current chapters?</h2>
+    <p>These are the new results. Your current list stays until you replace it.</p>
+    <ol id="preview-list" class="cues"></ol>
+    <button id="replace" type="button">Replace</button>
+    <button id="keep" type="button" class="quiet">Keep current</button>
+  </section>
+
+  <section id="results" aria-labelledby="results-title" hidden>
+    <div class="bar">
+      <h2 id="results-title">Chapters</h2>
+      <span id="origin" class="tag"></span>
+      <span class="push"></span>
+      <button id="undo" type="button" class="quiet" disabled>Undo</button>
+      <button id="copy" type="button">Copy chapters</button>
+    </div>
+    <p id="notice" role="status"></p>
+    <label class="search">Search the transcript<input id="query" type="search" autocomplete="off"></label>
+    <label id="reuse-row" class="check" hidden><input id="reuse" type="checkbox"> Play in the YouTube tab I came from</label>
+    <ol id="list"></ol>
+    <ol id="hits" class="cues" hidden></ol>
+    <form id="add" class="bar">
+      <label>Add a chapter at <input id="add-time" inputmode="numeric" placeholder="4:05" size="8" autocomplete="off"></label>
+      <button type="submit" class="quiet">Add</button>
+    </form>
+
+    <details id="captions"><summary>Full transcript</summary><ol id="caption-list" class="cues"></ol></details>
+    <details id="export">
+      <summary>Export and save</summary>
+      <label for="plain">Chapters as text</label>
+      <textarea id="plain" rows="6" readonly></textarea>
+      <div class="bar">
+        <button id="download" type="button" class="quiet">Download .txt</button>
+        <button id="save" type="button" class="quiet">Save on this device</button>
+        <button id="delete-all" type="button" class="quiet" hidden>Delete all saved chapters</button>
+      </div>
+      <p id="save-note">Saving keeps chapter times and titles in this browser until you delete them. The transcript is not saved.</p>
+      <h3>For a YouTube description</h3>
+      <label>Video length <input id="duration" inputmode="numeric" placeholder="1:58:20" size="9" autocomplete="off"></label>
+      <ul id="creator"></ul>
+    </details>
+  </section>
+</main>
+<footer><p>Everything runs on this device. Closing this page discards anything you have not saved or copied.</p></footer>
+<script type="module" src="desk.js"></script>
+</html>

@@ -1,0 +1,39 @@
+{
+  "manifest_version": 3,
+  "name": "Chapter Desk for YouTube",
+  "description": "Turn a timestamped transcript you supply into a local, searchable chapter list.",
+  "version": "0.3.0",
+  "minimum_chrome_version": "122",
+  "permissions": [
+    "activeTab"
+  ],
+  "optional_permissions": [
+    "storage"
+  ],
+  "icons": {
+    "16": "icons/16.png",
+    "32": "icons/32.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
+  "action": {
+    "default_title": "Open Chapter Desk",
+    "default_icon": {
+      "16": "icons/16.png",
+      "32": "icons/32.png"
+    }
+  },
+  "background": {
+    "service_worker": "launch.js",
+    "type": "module"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'none'; connect-src 'self'"
+  },
+  "cross_origin_embedder_policy": {
+    "value": "require-corp"
+  },
+  "cross_origin_opener_policy": {
+    "value": "same-origin"
+  }
+}
