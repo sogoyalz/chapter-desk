@@ -2,7 +2,7 @@ import {LIMITS} from './schema.js'
 import {formatClockMs} from './time.js'
 
 const UNDO = 20
-export const emptyState = () => ({chapters: [], past: [], dirty: false, limitMs: Infinity, nextId: 1, renaming: null, error: ''})
+export const emptyState = () => ({chapters: [], past: [], future: [], dirty: false, limitMs: Infinity, nextId: 1, renaming: null, error: ''})
 
 // Chapters are half-open: each runs from its start to the next chapter's start.
 export function reduce(state, action) {
@@ -11,7 +11,7 @@ export function reduce(state, action) {
   const fail = error => ({...state, error})
   const commit = (next, extra = {}) => ({
     ...state, chapters: next, dirty: true, error: '', renaming: null,
-    past: [...state.past, {chapters, dirty: state.dirty}].slice(-UNDO), ...extra,
+    past: [...state.past, {chapters, dirty: state.dirty}].slice(-UNDO), future: [], ...extra,
   })
   switch (action.type) {
     case 'load': {
@@ -58,7 +58,11 @@ export function reduce(state, action) {
       return chapters.length === 1 ? fail('Keep at least one chapter, or use Clear.') : commit(chapters.toSpliced(i, 1))
     case 'undo': {
       const last = state.past.at(-1)
-      return last ? {...state, ...last, past: state.past.slice(0, -1), renaming: null, error: ''} : state
+      return last ? {...state, ...last, past: state.past.slice(0, -1), future: [...state.future, {chapters, dirty: state.dirty}], renaming: null, error: ''} : state
+    }
+    case 'redo': {
+      const next = state.future.at(-1)
+      return next ? {...state, ...next, past: [...state.past, {chapters, dirty: state.dirty}], future: state.future.slice(0, -1), renaming: null, error: ''} : state
     }
     default: return state
   }

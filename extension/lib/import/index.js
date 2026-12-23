@@ -20,7 +20,7 @@ export function detectFormat(raw) {
 }
 
 export function importTranscript(raw) {
-  if (raw.length > LIMITS.chars) throw new ImportError('Limit input to 500,000 characters.')
+  if (raw.length > LIMITS.chars) throw new ImportError('This transcript is too large. The limit is 3 million characters, about 20 hours of captions.')
   if (!raw.trim()) throw new ImportError('Paste a transcript or choose a file first.')
   const format = detectFormat(raw)
   if (!PARSERS[format]) throw new ImportError(format + ' files are not supported. Export the transcript as SRT or WebVTT.')
@@ -30,7 +30,7 @@ export function importTranscript(raw) {
 }
 
 export async function readTranscriptFile(file) {
-  if (file.size > LIMITS.fileBytes) throw new ImportError('Choose a file below 2 MB.')
+  if (file.size > LIMITS.fileBytes) throw new ImportError('Choose a file below 6 MB.')
   try { return new TextDecoder('utf-8', {fatal: true}).decode(await file.arrayBuffer()) }
   catch { throw new ImportError('This file is not UTF-8 text. Save it as UTF-8 and try again.') }
 }

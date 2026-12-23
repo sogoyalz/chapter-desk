@@ -1,7 +1,7 @@
 import {MAX_MS} from './time.js'
 import {isVideoId} from './video.js'
 
-export const LIMITS = {chars: 500000, fileBytes: 2000000, cues: 20000, cueChars: 5000, title: 120}
+export const LIMITS = {chars: 3000000, fileBytes: 6000000, cues: 40000, cueChars: 5000, title: 120}
 const isMs = x => Number.isSafeInteger(x) && x >= 0 && x <= MAX_MS
 
 // Returns a list of problems. An empty list means the cues are usable.

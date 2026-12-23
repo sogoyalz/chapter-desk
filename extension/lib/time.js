@@ -1,5 +1,6 @@
 // All internal times are integer milliseconds. Seconds appear only in links.
-export const MAX_MS = 6 * 60 * 60 * 1000
+// YouTube's own upload limit is 12 hours.
+export const MAX_MS = 12 * 60 * 60 * 1000
 
 export function parseClockMs(text) {
   const match = /^(?:(\d{1,3}):)?(\d{1,3}):([0-5]\d)(?:[.,](\d{1,3}))?$/.exec(String(text).trim())
@@ -7,8 +8,14 @@ export function parseClockMs(text) {
   const [, h, m, s, frac = '0'] = match
   if (h !== undefined && Number(m) > 59) throw new RangeError('Minutes must be below 60 when hours are given.')
   const ms = (Number(h || 0) * 3600 + Number(m) * 60 + Number(s)) * 1000 + Number(frac.padEnd(3, '0'))
-  if (ms >= MAX_MS) throw new RangeError('Times must be below six hours.')
+  if (ms >= MAX_MS) throw new RangeError('Times must be below 12 hours.')
   return ms
+}
+
+// Caption tools round 59.9996 seconds up to "60,000". Carry that into the minute.
+export function parseCaptionMs(text) {
+  const match = /^(.*:)60(?:[.,]0{1,3})?$/.exec(text)
+  return match ? parseClockMs(match[1] + '59') + 1000 : parseClockMs(text)
 }
 
 export function checkMs(ms) {

@@ -15,9 +15,9 @@
     <button id="saved-delete" type="button" class="quiet">Delete them</button>
   </section>
 
-  <section aria-labelledby="source-title">
-    <h2 id="source-title">Transcript</h2>
-    <label for="raw">Paste timed text, SRT or WebVTT that you have permission to use.</label>
+  <details id="source" open>
+    <summary><h2>Transcript</h2></summary>
+    <label for="raw">Paste a transcript with times, or drop a caption file anywhere on this page. Chapters start by themselves.</label>
     <textarea id="raw" rows="8" spellcheck="false" placeholder="0:00 Opening remarks&#10;0:12 Today’s topics…"></textarea>
     <div class="bar">
       <label class="file button quiet">Choose a file<input id="file" type="file" accept=".srt,.vtt,.txt,text/plain,text/vtt"></label>
@@ -31,13 +31,22 @@
     </div>
     <label class="check"><input id="model" type="checkbox" checked aria-describedby="model-note"> Use the language model</label>
     <p id="model-note" class="hint">The model finds more topic changes but takes longer. Without it, chapters come from word matching.</p>
-    <p id="status" role="status"></p>
+    <details id="help">
+      <summary>Where do I get a transcript?</summary>
+      <ul>
+        <li>The podcast's or lecturer's own site, if it publishes a transcript or captions with times.</li>
+        <li>A caption file (.srt or .vtt) from the creator, or from your own recording.</li>
+        <li>Any text you may use where each part starts with a time, such as 4:05.</li>
+      </ul>
+      <p>Chapter Desk does not download captions from YouTube. YouTube only allows that for people who can edit the video.</p>
+    </details>
     <details id="check" hidden>
       <summary id="check-title"></summary>
       <ul id="warnings"></ul>
       <ol id="cue-preview" class="cues"></ol>
     </details>
-  </section>
+  </details>
+  <p id="status" role="status"></p>
 
   <section id="preview" class="notice" aria-labelledby="preview-title" hidden>
     <h2 id="preview-title" tabindex="-1">Replace your current chapters?</h2>
@@ -53,11 +62,12 @@
       <span id="origin" class="tag"></span>
       <span class="push"></span>
       <button id="undo" type="button" class="quiet" disabled>Undo</button>
+      <button id="redo" type="button" class="quiet" disabled>Redo</button>
       <button id="copy" type="button">Copy chapters</button>
     </div>
     <p id="notice" role="status"></p>
     <label class="search">Search the transcript<input id="query" type="search" autocomplete="off"></label>
-    <label id="reuse-row" class="check" hidden><input id="reuse" type="checkbox"> Play in the YouTube tab I came from</label>
+    <label id="reuse-row" class="check" hidden><input id="reuse" type="checkbox" checked> Play in the YouTube tab I came from</label>
     <ol id="list"></ol>
     <ol id="hits" class="cues" hidden></ol>
     <form id="add" class="bar">
@@ -83,5 +93,6 @@
   </section>
 </main>
 <footer><p>Everything runs on this device. Closing this page discards anything you have not saved or copied.</p></footer>
+<div id="drop" hidden>Drop the caption file to make chapters</div>
 <script type="module" src="desk.js"></script>
 </html>

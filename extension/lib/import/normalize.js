@@ -9,6 +9,14 @@ export class ImportError extends Error {
   }
 }
 
+// A few unreadable times should not cost someone a three-hour transcript.
+// More than that means the file is broken or in another format.
+export function checkSkipped(skipped, good, warnings, help) {
+  if (!skipped.length) return
+  if (good < 20 || skipped.length > Math.max(2, good * 0.01)) throw new ImportError(help, skipped[0])
+  warnings.push('Skipped ' + skipped.length + (skipped.length === 1 ? ' cue with an unreadable time, at line ' : ' cues with unreadable times, first at line ') + skipped[0] + '.')
+}
+
 export const toLines = raw => raw.replace(/^\uFEFF/, '').split(/\r\n|\r|\n/)
 
 // rows: {startMs, endMs?, text, sourceId?, line}. Returns {cues, warnings}.
@@ -16,7 +24,7 @@ export function normalize(rows, warnings = []) {
   rows = rows.filter(row => row.text)
   if (!rows.length) throw new ImportError('No timed text found.')
   const late = rows.find(row => row.startMs >= MAX_MS)
-  if (late) throw new ImportError('Times must be below six hours.', late.line)
+  if (late) throw new ImportError('Times must be below 12 hours.', late.line)
 
   const backwards = rows.filter((row, i) => i && row.startMs < rows[i - 1].startMs)
   if (backwards.length > Math.max(1, rows.length * 0.01))

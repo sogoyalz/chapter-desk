@@ -1,5 +1,5 @@
-import {parseClockMs} from '../time.js'
-import {ImportError, toLines} from './normalize.js'
+import {parseCaptionMs} from '../time.js'
+import {ImportError, checkSkipped, toLines} from './normalize.js'
 import {finish} from './srt.js'
 
 const ENTITIES = {amp: '&', lt: '<', gt: '>', nbsp: ' ', lrm: '', rlm: ''}
@@ -14,6 +14,7 @@ export function parseVtt(raw) {
   if (!/^WEBVTT(?:[ \t]|$)/.test(lines[0])) throw new ImportError('A WebVTT file starts with WEBVTT.', 1)
   // YouTube's automatic captions roll: each cue repeats the line before it.
   const rolling = /<\d{2}:\d{2}:\d{2}\.\d{3}>/.test(raw)
+  const skipped = []
   let rolled = 0, i = 1, previous = null
   // Only a truly empty line ends a block. YouTube uses " " as a caption line.
   while (i < lines.length && lines[i]) i++
@@ -29,9 +30,9 @@ export function parseVtt(raw) {
     let startMs, endMs
     try {
       if ((match[1] + match[2]).includes(',')) throw Error()
-      startMs = parseClockMs(match[1])
-      endMs = match[2] ? parseClockMs(match[2]) : 0
-    } catch { throw new ImportError('Cannot read this WebVTT time. Expected 00:01.000 --> 00:04.000.', first + at + 1) }
+      startMs = parseCaptionMs(match[1])
+      endMs = match[2] ? parseCaptionMs(match[2]) : 0
+    } catch { skipped.push(first + at + 1); continue }
     let body = block.slice(at + 1).map(cueText).filter(Boolean)
     const shown = body
     if (rolling && previous && startMs <= previous.endMs + 50 && body[0] === previous.last) { body = body.slice(1); rolled++ }
@@ -39,6 +40,7 @@ export function parseVtt(raw) {
     if (rolling && !body.length) continue
     rows.push({startMs, endMs, text: body.join(' '), line: first + at + 1, sourceId: at ? block[0].trim() : undefined})
   }
+  checkSkipped(skipped, rows.length, warnings, 'Cannot read this WebVTT time. Expected 00:01.000 --> 00:04.000.')
   if (rolled) warnings.push(rolled + ' rolling caption repeats were removed.')
   return finish(rows, warnings)
 }

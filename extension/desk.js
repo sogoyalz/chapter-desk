@@ -69,6 +69,7 @@ function render() {
   el('results').hidden = !chapters.length
   el('origin').textContent = origin
   el('undo').disabled = !state.past.length
+  el('redo').disabled = !state.future.length
   el('query').disabled = !index
   el('query').placeholder = index ? '' : 'Add the transcript to search it'
   el('captions').hidden = !cues.length
@@ -90,6 +91,7 @@ function row(chapter, i) {
   input.oninput = () => {
     state = reduce(state, {type: 'rename', id: chapter.id, title: input.value})
     el('undo').disabled = false
+    el('redo').disabled = true
     refreshExport()
   }
   input.onblur = () => { state = reduce(state, {type: 'settle'}) }
@@ -205,6 +207,7 @@ function accept({source, chapters, method, fellBack}) {
   engineVersion = method === 'model' ? SEMANTIC_VERSION : ENGINE_VERSION
   setCues(source.cues, source.version)
   show(chapters, 'Generated draft')
+  el('source').open = chapters.length === 1
   say(chapters.length === 1 ? 'No clear topic change found. Search for a phrase, or add chapters yourself.' : plural(chapters.length, 'draft chapter') + ' ready. Check the starts before sharing.')
   if (fellBack) say(el('status').textContent + ' The language model could not run, so word matching was used.')
 }
@@ -229,13 +232,14 @@ function generate() {
   pending = null
   let result
   try { result = importTranscript(el('raw').value) }
-  catch (error) { busy(false); el('check').hidden = true; return say(error.message, true) }
+  catch (error) { busy(false); el('source').open = true; el('check').hidden = true; return say(error.message, true) }
   describe(result)
   analyze({cues: result.cues, version: 'local-' + ++version})
 }
 function clearAll() {
   jobs.cancel()
   busy(false)
+  el('source').open = true
   for (const id of ['raw', 'query', 'file', 'duration', 'add-time', 'plain']) el(id).value = ''
   for (const id of ['preview-list', 'cue-preview', 'warnings', 'caption-list']) el(id).replaceChildren()
   el('check').hidden = el('preview').hidden = true
@@ -272,17 +276,43 @@ el('cancel').onclick = () => { jobs.cancel(); busy(false); say('Cancelled.') }
 el('clear').onclick = clearAll
 el('raw').oninput = () => { if (state.chapters.length) say('Transcript changed. Generate again to update the chapters.') }
 el('gap').onchange = el('model').onchange = () => { if (state.chapters.length) say('Setting changed. Generate again to update the chapters.') }
-el('file').onchange = async () => {
-  const [file] = el('file').files
+async function takeFile(file) {
   if (!file) return
   try { el('raw').value = await readTranscriptFile(file); generate() }
   catch (error) { say(error.message, true) }
-  el('file').value = ''
 }
+el('file').onchange = async () => { await takeFile(el('file').files[0]); el('file').value = '' }
+
+// Pasting a whole transcript, anywhere on the page, starts the work. Pasting
+// into another field, or into the middle of existing text, does not.
+document.addEventListener('paste', event => {
+  const raw = el('raw'), field = event.target.closest?.('input, textarea')
+  if (field && field !== raw) return
+  if (event.clipboardData.files.length) { event.preventDefault(); return takeFile(event.clipboardData.files[0]) }
+  const text = event.clipboardData.getData('text/plain')
+  const whole = !field || !raw.value.trim() || (raw.selectionStart === 0 && raw.selectionEnd === raw.value.length)
+  if (!whole || !text.trim()) return
+  event.preventDefault()
+  raw.value = text
+  generate()
+})
+let dragDepth = 0
+const hasFile = event => event.dataTransfer?.types.includes('Files')
+const dragging = change => { dragDepth = Math.max(0, change); el('drop').hidden = !dragDepth }
+document.addEventListener('dragenter', event => { if (hasFile(event)) { event.preventDefault(); dragging(dragDepth + 1) } })
+document.addEventListener('dragover', event => { if (hasFile(event)) event.preventDefault() })
+document.addEventListener('dragleave', event => { if (hasFile(event)) dragging(dragDepth - 1) })
+document.addEventListener('drop', event => {
+  if (!hasFile(event)) return
+  event.preventDefault()
+  dragging(0)
+  takeFile(event.dataTransfer.files[0])
+})
 el('replace').onclick = () => { if (pending) accept(pending); el('results-title').scrollIntoView() }
 el('keep').onclick = () => { pending = null; el('preview').hidden = true; say('Kept your current chapters.') }
 el('query').oninput = () => { if (!el('query').value.trim()) say('', false, 'notice'); render() }
 el('undo').onclick = () => dispatch({type: 'undo'})
+el('redo').onclick = () => dispatch({type: 'redo'})
 el('add').onsubmit = event => {
   event.preventDefault()
   let ms

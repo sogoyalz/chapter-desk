@@ -11,7 +11,7 @@ test('clock round trip and rejects', () => {
   assert.equal(formatClockMs(3599999), '59:59')
   assert.equal(formatClockMs(3600000), '1:00:00')
   assert.equal(parseClockMs('0:01.5'), 1500)
-  for (const bad of ['', '5', '0:60', '1:60:00', '6:00:00', '-0:01', 'NaN', '0:01.1234']) assert.throws(() => parseClockMs(bad), RangeError, bad)
+  for (const bad of ['', '5', '0:60', '1:60:00', '12:00:00', '-0:01', 'NaN', '0:01.1234']) assert.throws(() => parseClockMs(bad), RangeError, bad)
   for (const bad of [NaN, -1, 0.5, Infinity, 1e12]) assert.throws(() => formatClockMs(bad), RangeError)
 })
 test('video IDs', () => {
@@ -32,10 +32,21 @@ test('plain: spoken durations copied from YouTube are dropped only when they mat
   assert.deepEqual(texts('0:00\n0 seconds\nhello\n1:05\n1 minute, 5 seconds\nworld'), ['hello', 'world'])
   assert.deepEqual(texts('0:00\n5 seconds\nhello\n0:09 x'), ['5 seconds hello', 'x'])
 })
+test('plain: headings copied with a transcript are ignored (F-02)', () => {
+  const r = importTranscript('Transcript\nSearch in video\n0:00\nhello\n0:05\nworld')
+  assert.deepEqual(r.cues.map(c => c.text), ['hello', 'world'])
+  assert.match(r.warnings[0], /Ignored 2 lines/)
+})
+test('plain: a spoken time does not reject or split a transcript (F-03)', () => {
+  const alone = Array.from({length: 30}, (_, i) => `0:${String(i).padStart(2, '0')}\n${i === 9 ? '7:30 tonight we start' : 'line ' + i}`).join('\n')
+  assert.equal(texts(alone)[9], '7:30 tonight we start')
+  const inline = Array.from({length: 40}, (_, i) => `10:${String(i).padStart(2, '0')} line ${i}` + (i === 9 ? '\n7:30 tonight' : '')).join('\n')
+  assert.equal(texts(inline)[9], 'line 9 7:30 tonight')
+})
 for (const [name, value, pattern] of [
   ['blank', '', /Paste a transcript/], ['untimed', 'Just words here', /no times/], ['reversed', '0:02 a\n0:01 b', /Line 2: .*earlier/],
-  ['bad seconds', '0:60 x', /Line 1/], ['missing text', '0:00\n0:01 y', /Line 1: .*no text/], ['oversize', 'x'.repeat(500001), /500,000/],
-  ['too late', '0:00 a\n6:00:00 x', /Line 2: .*six hours/], ['one time', '0:01 a', /two different/],
+  ['bad seconds', '0:60 x', /Line 1/], ['missing text', '0:00\n0:01 y', /Line 1: .*no text/], ['oversize', 'x'.repeat(3000001), /too large/],
+  ['too late', '0:00 a\n12:00:00 x', /Line 2: .*12 hours/], ['one time', '0:01 a', /two different/],
   ['JSON', '[{"start":1}]', /JSON files/], ['ASS', '[Script Info]\nTitle: x', /ASS/], ['SBV', '0:00:00.000,0:00:02.000\nhi', /SBV/], ['XML', '<?xml version="1.0"?><tt/>', /XML/],
 ]) test('rejects ' + name, () => assert.throws(() => importTranscript(value), pattern))
 
@@ -49,6 +60,15 @@ test('SRT: ids, multiline, tags, missing numbers and CRLF', () => {
 })
 test('SRT: numbers spoken as captions survive', () =>
   assert.deepEqual(texts('1\n00:00:01,000 --> 00:00:02,000\n42\n\n2\n00:00:03,000 --> 00:00:04,000\nb'), ['42', 'b']))
+const srt = (n, bad) => Array.from({length: n}, (_, i) => `${i + 1}\n${bad[i] ?? `00:${String(i / 60 | 0).padStart(2, '0')}:${String(i % 60).padStart(2, '0')},000`} --> 00:59:59,000\nline ${i}\n`).join('\n')
+test('SRT: seconds rounded up to 60 carry over (F-01)', () => assert.equal(importTranscript('00:31:57,558 --> 00:31:60,000\na\n\n01:29:60,000 --> 01:30:02,862\nb').cues[1].startMs, 5400000))
+test('SRT: a few bad times are skipped with a warning, many are refused (F-01)', () => {
+  const r = importTranscript(srt(300, {5: '0x:00:00'}))
+  assert.equal(r.cues.length, 299)
+  assert.match(r.warnings[0], /Skipped 1 cue .*line 22/)
+  assert.ok(!r.cues.some(c => /line 5$/.test(c.text)))
+  assert.throws(() => importTranscript(srt(300, Object.fromEntries(Array.from({length: 9}, (_, i) => [i, 'x'])))), /Line 2/)
+})
 test('SRT: corrupt time names its line', () => assert.throws(() => importTranscript('1\n00:00:01,000 --> 00:00:02,000\na\n\n2\n00:00:99,000 --> 00:01:02,000\nb'), /Line 6/))
 test('SRT: overlap kept, exact overlapping repeat removed, bad end ignored', () => {
   const r = importTranscript('00:00:00,000 --> 00:00:05,000\na\n\n00:00:01,000 --> 00:00:06,000\na\n\n00:00:05,500 --> 00:00:04,000\nb\n\n00:00:09,000 -->\nc')
@@ -89,6 +109,6 @@ test('format detection', () => {
 })
 test('files: size and encoding', async () => {
   assert.equal(await readTranscriptFile(new Blob(['0:00 नमस्ते'])), '0:00 नमस्ते')
-  await assert.rejects(readTranscriptFile({size: 2000001}), /2 MB/)
+  await assert.rejects(readTranscriptFile({size: 6000001}), /6 MB/)
   await assert.rejects(readTranscriptFile(new Blob([new Uint8Array([0xff, 0xfe, 0x30, 0x00])])), /UTF-8/)
 })

@@ -41,6 +41,7 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
         page.on('console', lambda m: errors.append(m.text) if m.type == 'error' else None)
         page.goto(base + hash)
         return page
+    def open_source(p): p.evaluate("document.getElementById('source').open = true")
     def step(name): print('ok', name)
     def shot(page, name):
         if shots: page.screenshot(path=shots / f'{name}.png', full_page=True)
@@ -79,6 +80,7 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
     expect(titles).to_have_count(2)
     expect(titles.nth(0)).to_be_focused()
     page.click('#undo'); expect(titles).to_have_count(3)
+    page.click('#redo'); expect(titles).to_have_count(2); page.click('#undo'); expect(titles).to_have_count(3)
     page.click('#undo'); expect(times.nth(1)).to_have_text('02:00')
     page.fill('#add-time', '1:00'); page.keyboard.press('Enter')
     expect(titles).to_have_count(4); expect(titles.nth(1)).to_be_focused()
@@ -98,7 +100,7 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
     assert Path(d.value.path()).read_text(encoding='utf-8').startswith('00:00 Edited\n')
     step('copy, blocked clipboard, creator check, download')
 
-    page.click('#run'); expect(page.locator('#preview')).to_be_visible()
+    open_source(page); page.click('#run'); expect(page.locator('#preview')).to_be_visible()
     page.click('#keep'); expect(titles).to_have_count(4)
     page.click('#run'); page.click('#replace'); expect(titles).to_have_count(3)
     step('regenerate asks first')
@@ -117,14 +119,14 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
     step('save, reopen, delete, permission returned')
 
     page.locator('#captions > summary').click(); expect(page.locator('#caption-list > li')).to_have_count(12)
-    page.click('#clear')
+    open_source(page); page.click('#clear')
     assert page.locator('#list > li').count() == 0 and page.input_value('#raw') == ''
     page.fill('#raw', '0:00 <img src=x onerror=alert(1)>\n0:05 hello'); page.click('#run')
     expect(titles).to_have_count(1)
     page.fill('#query', 'img')
     expect(page.locator('#hits > li')).to_have_count(1)
     assert page.locator('img').count() == 0 and '<img' in page.inner_text('#hits')
-    page.click('#clear'); page.fill('#raw', '1\n00:00:99,000 --> x\nbad'); page.click('#run')
+    open_source(page); page.click('#clear'); page.fill('#raw', '1\n00:00:99,000 --> x\nbad'); page.click('#run')
     expect(status).to_contain_text('Line 2'); shot(page, 'error')
     step('markup stays text, errors name the line')
 
@@ -132,6 +134,18 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
     page.set_input_files('#file', {'name': 'a.srt', 'mimeType': 'text/plain', 'buffer': srt.encode()})
     expect(titles).to_have_count(3); expect(page.locator('#check-title')).to_have_text('Read 12 cues as SRT')
     step('file import')
+
+    fresh = desk('#' + ID)
+    paste = '''(text) => { const d = new DataTransfer(); d.setData('text/plain', text); document.body.dispatchEvent(new ClipboardEvent('paste', {clipboardData: d, bubbles: true, cancelable: true})) }'''
+    fresh.evaluate(paste, 'Transcript\n' + sample)
+    expect(fresh.locator('#list input.title')).to_have_count(3)
+    assert not fresh.evaluate("document.getElementById('source').open")
+    fresh.close(); fresh = desk('#' + ID)
+    drop = '''(text) => { const d = new DataTransfer(); d.items.add(new File([text], 'a.srt')); for (const t of ['dragenter', 'drop']) document.body.dispatchEvent(new DragEvent(t, {dataTransfer: d, bubbles: true, cancelable: true})) }'''
+    fresh.evaluate(drop, srt)
+    expect(fresh.locator('#list input.title')).to_have_count(3); expect(fresh.locator('#drop')).to_be_hidden()
+    fresh.close()
+    step('one paste or one drop makes chapters')
 
     assert not outside, outside
     step('no network requests so far')
@@ -153,10 +167,10 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
     # A two-hour transcript must not freeze the page.
     talk = ['engine turbo gearbox torque', 'butter flour oven dough', 'goalkeeper striker penalty derby']
     big = '\n'.join(f'{t // 3600}:{t // 60 % 60:02}:{t % 60:02} just really {talk[t // 600 % 3]} think so honestly number{t}' for t in range(0, 7200, 5))
-    page.click('#clear'); page.uncheck('#model'); page.fill('#raw', big)
+    open_source(page); page.click('#clear'); page.uncheck('#model'); page.fill('#raw', big)
     started = time.time(); page.click('#run'); expect(titles).to_have_count(12)
     print('ok two hours by word matching in', round((time.time() - started) * 1000), 'ms including rendering')
-    page.check('#model'); started = time.time(); page.click('#run'); expect(page.locator('#cancel')).to_be_visible()
+    open_source(page); page.check('#model'); started = time.time(); page.click('#run'); expect(page.locator('#cancel')).to_be_visible()
     expect(status).to_contain_text('Reading the transcript', timeout=20000); page.click('#cancel')
     expect(status).to_have_text('Cancelled.'); started = time.time(); page.click('#run')
     expect(status).to_contain_text('ready', timeout=90000)
