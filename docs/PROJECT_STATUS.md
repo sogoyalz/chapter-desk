@@ -1,6 +1,6 @@
 # Status, 23 December 2026
 
-Version 0.4.0, on the branch `real-world-review`. Not merged into `main` or released. The public release is 0.3.0, and its README and release notes now carry the corrected accuracy figures.
+Version 0.4.0, released on GitHub. Not in the Chrome Web Store.
 
 | Feature | Status | Evidence |
 |---|---|---|

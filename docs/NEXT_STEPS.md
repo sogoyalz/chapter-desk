@@ -8,7 +8,6 @@
 
 ## Decisions for you
 
-- Merge this branch and release 0.4? Try it on real YouTube first (step 3 above).
 - Drop the model? It costs 143 MB for 1–4 points.
 - Mention YouTube's own transcript panel as a source? The import can read that format. We left it out of the page because of store risk.
 
