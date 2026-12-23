@@ -8,8 +8,7 @@
 
 ## Decisions for you
 
-- Publish this branch? Nothing has been pushed.
-- Correct the public accuracy claim? The public README still says 64–89%, which does not hold for podcasts. **Do this first.**
+- Merge this branch and release 0.4? Try it on real YouTube first (step 3 above).
 - Drop the model? It costs 143 MB for 1–4 points.
 - Mention YouTube's own transcript panel as a source? The import can read that format. We left it out of the page because of store risk.
 
