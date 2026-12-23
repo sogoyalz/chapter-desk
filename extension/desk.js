@@ -6,8 +6,8 @@ import {catalog} from './lib/catalog-data.js'
 import {createJobs} from './lib/jobs.js'
 import {emptyState, reduce} from './lib/editor.js'
 import {creatorProblems, serialize} from './lib/export.js'
-import {buildIndex, find} from './lib/search.js'
-import {ENGINE_VERSION, SEMANTIC_VERSION} from './lib/engine.js'
+import {buildIndex, closest, find} from './lib/search.js'
+import {ENGINE_VERSION, PER_HOUR, SEMANTIC_VERSION} from './lib/engine.js'
 import {createStore} from './lib/storage.js'
 
 const el = id => document.getElementById(id)
@@ -110,6 +110,12 @@ function row(chapter, i) {
   }
   const more = make('div', {className: 'more', id: 'more-' + chapter.id, hidden: true},
     ...quotes.map(c => make('blockquote', {textContent: c.text})),
+    ...(chapter.options?.length ? [make('div', {className: 'bar'}, 'Use as title: ', ...chapter.options.map(text => make('button', {type: 'button', className: 'quiet', textContent: text, onclick: () => {
+      dispatch({type: 'rename', id: chapter.id, title: text.replace(/^\p{Ll}/u, x => x.toUpperCase())})
+      dispatch({type: 'settle'})
+      openRow(chapter.id)
+      focus(text, chapter.id)
+    }})))] : []),
     make('div', {className: 'bar'}, make('label', {}, 'Starts at ', start), nudge('−5 s', -5000), nudge('+5 s', 5000)),
     make('div', {className: 'bar'},
       ...(i ? [make('button', {type: 'button', className: 'quiet', textContent: 'Merge into previous', onclick: remove('merge')})] : []),
@@ -149,10 +155,10 @@ function cueRow(cue, note, action) {
   return make('li', {}, timeLink(cue.startMs), make('span', {}, cue.text, ...(note ? [make('small', {textContent: note})] : [])), ...(action ? [action] : []))
 }
 function hitRows(query) {
-  const hits = find(index, query)
+  const exact = find(index, query), hits = exact.length ? exact : closest(index, query)
   say('', false, 'notice')
   announceTimer = setTimeout(() => say(hits.length > MAX_HITS ? hits.length + ' matches. Showing the first ' + MAX_HITS + '.'
-    : hits.length ? plural(hits.length, 'match', 'matches') : 'No matches. Try another spelling or a shorter phrase.', false, 'notice'), 400)
+    : exact.length ? plural(hits.length, 'match', 'matches') : hits.length ? 'Nobody says exactly that. These parts share the most words with it.' : 'No matches. Try another spelling or a shorter phrase.', false, 'notice'), 400)
   return hits.slice(0, MAX_HITS).map(hit => {
     const chapter = state.chapters.findLast(c => c.startMs <= hit.startMs)
     return cueRow(hit, chapter ? 'In “' + (chapter.title || 'Untitled') + '”' : '', addButton(hit))
@@ -187,7 +193,7 @@ function analyze(source, useModel = el('model').checked) {
   // The same transcript with another setting need not be read twice.
   const key = JSON.stringify(source.cues.map(c => [c.startMs, c.text]))
   const vectors = useModel && embedded?.key === key ? embedded.vectors : undefined
-  jobs.start({cues: source.cues, useModel, vectors, options: {gapMs: Number(el('gap').value) * 1000}, sourceVersion: source.version}, {
+  jobs.start({cues: source.cues, useModel, vectors, options: {perHour: PER_HOUR[el('amount').value]}, sourceVersion: source.version}, {
     onProgress: p => say(p.phase + '…'),
     onError: error => {
       if (useModel) return analyze({...source, fellBack: true}, false)
@@ -275,7 +281,7 @@ el('run').onclick = generate
 el('cancel').onclick = () => { jobs.cancel(); busy(false); say('Cancelled.') }
 el('clear').onclick = clearAll
 el('raw').oninput = () => { if (state.chapters.length) say('Transcript changed. Generate again to update the chapters.') }
-el('gap').onchange = el('model').onchange = () => { if (state.chapters.length) say('Setting changed. Generate again to update the chapters.') }
+el('amount').onchange = el('model').onchange = () => { if (state.chapters.length) say('Setting changed. Generate again to update the chapters.') }
 async function takeFile(file) {
   if (!file) return
   try { el('raw').value = await readTranscriptFile(file); generate() }

@@ -4,10 +4,10 @@ Usage: python3 tests/browser.py [path to chromium] [folder for screenshots]
 """
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
-import re, shutil, sys, tempfile, time
+import os, re, shutil, sys, tempfile, time
 
 root = Path(__file__).resolve().parents[1]
-ext = root / 'extension'
+ext = Path(os.environ.get('CHAPTER_DESK_EXT', root / 'extension'))  # or an unzipped package
 chromium = sys.argv[1] if len(sys.argv) > 1 else shutil.which('chromium')
 shots = Path(sys.argv[2]) if len(sys.argv) > 2 else None
 sample = (root / 'sample.txt').read_text(encoding='utf-8')
@@ -67,8 +67,16 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
     shot(page, 'search')
     page.fill('#query', '')
     expect(titles.nth(0)).to_have_value('Edited')
-    step('search, aliases, edits survive')
+    page.fill('#query', 'ticket price increase')
+    expect(notice).to_contain_text('Nobody says exactly that'); assert page.locator('#hits > li').count() > 0
+    page.fill('#query', '')
+    step('search, aliases, closest parts, edits survive')
 
+    page.get_by_role('button', name='Edit chapter 2').click()
+    offered = page.locator('#list > li').nth(1).locator('.more .bar').first.get_by_role('button')
+    wording, was = offered.last.inner_text(), titles.nth(1).input_value()
+    offered.last.click(); assert titles.nth(1).input_value().lower() == wording.lower()
+    page.click('#undo'); expect(titles.nth(1)).to_have_value(was)
     page.get_by_role('button', name='Edit chapter 2').click()
     page.get_by_role('button', name='+5 s').first.click()
     expect(times.nth(1)).to_have_text('02:05')

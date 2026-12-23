@@ -1,23 +1,23 @@
 import {makeBins} from './bins.js'
-import {boundaryScorer, topicWeights} from './score.js'
-import {selectCuts} from './select.js'
-import {refineStarts} from './refine.js'
-import {labelSections} from './labels.js'
+import {topicWeights} from './score.js'
+import {choosePlaces, topicScores} from './topics.js'
+import {labelSections, phrasesFor} from './labels.js'
 
-export const ENGINE_VERSION = 'lexical-2'
-// context: half-minute bins compared on each side of a possible cut.
-export const DEFAULTS = {gapMs: 90000, context: 8, weighted: true, threshold: 0.15, peakMs: 60000, walls: true, refine: true, reviewBelow: 0.22}
-// Extra settings for comparing by meaning. Model scores run much smaller.
-export const SEMANTIC_VERSION = 'e5-small-1'
-export const SEMANTIC = {threshold: 0.02, reviewBelow: 0.03}
-// Reproduces the 0.1 prototype's cuts. Used only by tests and the benchmark.
-export const PROTOTYPE = {context: 2, weighted: false, threshold: 0.22, peakMs: 0, walls: false, refine: false}
+export const ENGINE_VERSION = 'words-3'
+export const SEMANTIC_VERSION = 'e5-small-3'
+export const MAX_CHAPTERS = 100
+// Topics change at every scale, so the reader chooses how finely to divide.
+export const PER_HOUR = {fewer: 5, normal: 10, more: 18}
+export const DEFAULTS = {perHour: PER_HOUR.normal, gapMs: 90000, floor: 0.5, reviewBelow: 1}
 
+// vectors: one per half-minute bin, from the language model. Optional.
 export function findCuts(cues, options = {}) {
-  const o = {...DEFAULTS, ...options}
-  const bins = makeBins(cues)
-  const cuts = selectCuts(cues, bins, boundaryScorer(bins, o), o)
-  return o.refine && cuts.length > 1 ? refineStarts(cues, cuts, {...o, weights: topicWeights(bins)}) : cuts
+  const {perHour, gapMs, floor, vectors} = {...DEFAULTS, ...options}
+  const from = cues[0].startMs, to = cues.at(-1).startMs
+  const places = topicScores(makeBins(cues), vectors).filter(p => p.startMs - from >= gapMs && to - p.startMs >= gapMs - 30000)
+  // Short videos usually have shorter chapters, so allow two cuts in any of them.
+  const most = Math.min(MAX_CHAPTERS - 1, Math.max(2, Math.round((to - from) / 3600000 * perHour)))
+  return [{startMs: from, score: null}, ...choosePlaces(places, {most, floor, gapMs}).map(({startMs, score}) => ({startMs, score}))]
 }
 
 export function analyze(cues, options = {}, onProgress = () => {}) {
@@ -27,9 +27,9 @@ export function analyze(cues, options = {}, onProgress = () => {}) {
   const sections = cuts.map((cut, i) => ({
     cues: cues.filter(c => c.startMs >= cut.startMs && c.startMs < (cuts[i + 1]?.startMs ?? Infinity)),
   }))
-  const labels = labelSections(sections, topicWeights(makeBins(cues)))
+  const phrases = phrasesFor(sections, topicWeights(makeBins(cues))), labels = labelSections(sections, phrases)
   return cuts.map((cut, i) => ({
-    startMs: cut.startMs, ...labels[i], source: 'generated',
+    startMs: cut.startMs, ...labels[i], options: phrases[i].slice(0, 6).map(p => p.text), source: 'generated',
     needsReview: cut.score !== null && cut.score < reviewBelow,
   }))
 }

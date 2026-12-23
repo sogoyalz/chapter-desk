@@ -2,7 +2,10 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {importTranscript} from '../extension/lib/import/index.js'
-import {analyze, findCuts, PROTOTYPE} from '../extension/lib/engine.js'
+import {analyze, findCuts as cutsNow, PER_HOUR} from '../extension/lib/engine.js'
+import {makeBins} from '../extension/lib/bins.js'
+import {topicScores} from '../extension/lib/topics.js'
+import {findCuts, PROTOTYPE} from '../eval/engine-0.3.mjs'
 import {generate, parse} from '../eval/baseline-core.js'
 import {episodes, build} from '../eval/fixtures.mjs'
 
@@ -55,4 +58,42 @@ test('spacing and order hold on every fixture', () => {
     got.slice(1).forEach((c, i) => assert.ok(c.startMs - got[i].startMs >= gapMs))
     assert.ok(got.every(c => c.title.trim() && c.title.length <= 120))
   }
+})
+
+// Two hours of talk that drifts through eight subjects with much shared chatter.
+const subjects = ['engine turbo gearbox torque wheels', 'butter flour oven dough recipe', 'goalkeeper striker penalty derby league', 'passport hostel mountain train ticket',
+  'guitar chorus melody drummer studio', 'mortgage interest savings pension tax', 'planet orbit telescope rocket crater', 'vaccine doctor clinic fever nurse'].map(s => s.split(' '))
+const long = Array.from({length: 1440}, (_, id) => ({id, startMs: id * 5000,
+  text: `we just think ${subjects[Math.floor(id / 180)][id % 5]} is ${['fine', 'odd', 'big', 'new'][id % 4]} and ${subjects[Math.floor(id / 180)][(id * 3 + 1) % 5]}`}))
+test('every real change is found at every setting that allows enough chapters', () => {
+  const want = Array.from({length: 8}, (_, i) => i * 900)
+  for (const perHour of [PER_HOUR.normal, PER_HOUR.more]) {
+    const got = at(long, {perHour})
+    assert.ok(want.every(t => got.includes(t)), String(got))
+  }
+})
+test('the chapter count follows the setting', () => {
+  const count = perHour => cutsNow(long, {perHour, floor: -10}).length - 1
+  assert.equal(count(2), 4)
+  assert.equal(count(5), 10)
+  assert.ok(count(18) > count(10))
+})
+test('vectors can move a cut that words cannot see', () => {
+  const same = Array.from({length: 120}, (_, id) => ({id, startMs: id * 5000, text: `alpha${id} beta${id} gamma${id}`}))
+  const vectors = makeBins(same).map((_, i) => Float32Array.from(i < 10 ? [1, 0, 0.1] : [0, 1, 0.1]))
+  assert.deepEqual(at(same), [0])
+  assert.deepEqual(at(same, {vectors}), [0, 300])
+  assert.throws(() => analyze(same, {vectors: vectors.slice(1)}), /wrong number/)
+})
+test('scores never compare across a hole', () => {
+  const places = topicScores(makeBins(long.filter(c => c.startMs < 600000 || c.startMs > 900000)))
+  assert.ok(places.every(p => Math.abs(p.startMs - 600000) > 30000 && Math.abs(p.startMs - 905000) > 30000))
+})
+test('titles skip small talk, contractions and bare numbers, and offer other wordings', () => {
+  const lines = ["so I'm just saying it's twenty 20 good things", "we'll get Pocket Casts working", 'yeah those people think Pocket Casts is great', "don't they, 20 of them, transcript search in Pocket Casts", 'transcript search is what we want']
+  const list = Array.from({length: 40}, (_, id) => ({id, startMs: id * 5000, text: lines[id % 5]}))
+  const [first] = analyze(list)
+  assert.match(first.title, /Pocket Casts|[Tt]ranscript search/)
+  assert.doesNotMatch(first.title, /\b(20|ll|things|good|don)\b/)
+  assert.ok(first.options.length && first.options.every(o => list.some(c => c.text.includes(o))))
 })

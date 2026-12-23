@@ -4,10 +4,10 @@ Usage: python3 tests/toolbar.py <path to chromium>
 """
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
-import re, sys, tempfile
+import os, re, sys, tempfile
 
 root = Path(__file__).resolve().parents[1]
-ext = root / 'extension'
+ext = Path(os.environ.get('CHAPTER_DESK_EXT', root / 'extension'))  # or an unzipped package
 def asked_for(ctx, page, end):
     """The address a tab was sent to, even when it could not load."""
     cdp = ctx.new_cdp_session(page)

@@ -5,7 +5,7 @@ import {catalog as shipped} from '../extension/lib/catalog-data.js'
 import {resolve} from '../extension/lib/catalog.js'
 import {emptyState, reduce} from '../extension/lib/editor.js'
 import {creatorProblems, serialize} from '../extension/lib/export.js'
-import {buildIndex, find} from '../extension/lib/search.js'
+import {buildIndex, closest, find} from '../extension/lib/search.js'
 import {createJobs} from '../extension/lib/jobs.js'
 import {createStore} from '../extension/lib/storage.js'
 
@@ -115,4 +115,14 @@ test('storage: opt-in, no transcript, delete all gives the permission back', asy
   await store.removeAll()
   assert.deepEqual([data, allowed], [{other: 1}, false])
   await assert.rejects(store.save('', {chapters: []}), /Open Chapter Desk/)
+})
+test('a topic nobody phrased exactly still leads to the right part', () => {
+  const said = ['welcome back everyone to the show', 'the battery in this phone lasts two days', 'charging the phone battery takes an hour', 'now the camera struggles at night', 'photos from the camera look soft', 'फिल्म का गाना अच्छा है']
+  const index = buildIndex(said.map((text, id) => ({id, startMs: id * 30000, text})))
+  assert.equal(find(index, 'phone battery life').length, 0)
+  assert.deepEqual(closest(index, 'phone battery life').map(h => h.startMs).slice(0, 2).sort((a, b) => a - b), [30000, 60000])
+  assert.equal(closest(index, 'night photography camera')[0].startMs, 90000)
+  assert.equal(closest(index, 'film gaana song')[0].startMs, 150000)
+  assert.deepEqual(closest(index, 'of the'), [])
+  assert.deepEqual(closest(index, 'zebra'), [])
 })

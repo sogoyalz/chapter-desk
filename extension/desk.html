@@ -21,8 +21,8 @@
     <textarea id="raw" rows="8" spellcheck="false" placeholder="0:00 Opening remarks&#10;0:12 Today’s topics…"></textarea>
     <div class="bar">
       <label class="file button quiet">Choose a file<input id="file" type="file" accept=".srt,.vtt,.txt,text/plain,text/vtt"></label>
-      <label>Shortest chapter
-        <select id="gap"><option value="90">1½ minutes</option><option value="150">2½ minutes</option><option value="240">4 minutes</option></select>
+      <label>How many chapters
+        <select id="amount"><option value="fewer">Fewer, about 5 an hour</option><option value="normal" selected>About 10 an hour</option><option value="more">More, up to 18 an hour</option></select>
       </label>
       <span class="push"></span>
       <button id="clear" type="button" class="quiet">Clear</button>
@@ -30,7 +30,7 @@
       <button id="cancel" type="button" hidden>Cancel</button>
     </div>
     <label class="check"><input id="model" type="checkbox" checked aria-describedby="model-note"> Use the language model</label>
-    <p id="model-note" class="hint">The model finds more topic changes but takes longer. Without it, chapters come from word matching.</p>
+    <p id="model-note" class="hint">The model places a few more chapters correctly but takes longer. Without it, chapters come from word matching.</p>
     <details id="help">
       <summary>Where do I get a transcript?</summary>
       <ul>

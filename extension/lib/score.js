@@ -20,31 +20,3 @@ export function similarity(a, b) {
   for (const value of b.values()) bb += value * value
   return aa && bb ? dot / Math.sqrt(aa * bb) : 0
 }
-
-const usable = bin => bin && bin.tokens.length >= 3
-
-// Bins on one side of a boundary, nearest first, stopping at a gap or a wall.
-function side(bins, i, step, context, inside) {
-  const list = []
-  for (let j = i; list.length < context && usable(bins[j]) && inside(bins[j]); j += step) {
-    if (list.length && Math.abs(bins[j].index - bins[j - step].index) !== 1) break
-    list.push(bins[j])
-  }
-  return list
-}
-
-// Continuity inside each side, minus similarity across the boundary.
-// Returns a function that scores bin i, looking no further than the given walls.
-export function boundaryScorer(bins, {context, weighted, compare}) {
-  const weights = weighted ? topicWeights(bins) : null
-  const lexical = (a, b) => similarity(vector(a.flatMap(x => x.tokens), weights), vector(b.flatMap(x => x.tokens), weights))
-  const like = compare ? (a, b) => compare(a, b, lexical) : lexical
-  const halves = list => like(list.filter((_, j) => j % 2 === 0), list.filter((_, j) => j % 2))
-  return (i, fromMs = 0, toMs = Infinity) => {
-    if (!bins[i - 1] || !bins[i] || bins[i].index - bins[i - 1].index !== 1) return null
-    const inside = bin => bin.startMs >= fromMs && bin.startMs < toMs
-    const left = side(bins, i - 1, -1, context, inside), right = side(bins, i, 1, context, inside)
-    if (left.length < 2 || right.length < 2) return null
-    return (halves(left) + halves(right)) / 2 - like(left, right)
-  }
-}
