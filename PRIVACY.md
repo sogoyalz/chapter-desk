@@ -1,4 +1,6 @@
-# Privacy
+# Chapter Desk privacy policy
+
+Last updated 23 December 2026.
 
 Chapter Desk works on your device. It has no server, analytics or accounts, and its pages can only load files from the extension itself. The language model is one of those files, so your transcript is never sent anywhere.
 
@@ -7,3 +9,9 @@ Chapter Desk works on your device. It has no server, analytics or accounts, and 
 - **Saved chapters.** Nothing is saved unless you press Save on this device. Then Chrome stores the video ID, chapter times and titles, version labels and the date, until you delete them. Delete all also gives up the storage permission.
 - **Copying and downloading.** These put your chapter list on the clipboard or in a file, outside the extension's control.
 - **Playing a chapter.** This opens YouTube, which receives the video ID and time and may add to your history.
+
+Chapter Desk does not collect, sell or share your data with its developer or anyone else. It uses what you give it only to make, search, edit and save chapters. Its use of information follows the Chrome Web Store User Data Policy, including the Limited Use requirements.
+
+If this changes, this page and the extension will say so before the new version handles your data differently.
+
+Questions: open an issue at https://github.com/sogoyalz/chapter-desk/issues.

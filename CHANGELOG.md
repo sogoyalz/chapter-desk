@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.1
+
+- Shorten the name to Chapter Desk.
+- Say what happens to your transcript before you paste it, and exactly what saving keeps.
+- Give the store icon the margin it needs.
+
 ## 0.4.0
 
 - Find topic changes at several sizes at once. About twice as accurate as 0.3 on real podcasts, but it now always proposes chapters.

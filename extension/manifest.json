@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Chapter Desk for YouTube",
+  "name": "Chapter Desk",
   "description": "Turn a timestamped transcript you supply into a local, searchable chapter list.",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "minimum_chrome_version": "122",
   "permissions": [
     "activeTab"

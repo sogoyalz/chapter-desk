@@ -21,11 +21,11 @@
 
 ## Store requirements
 
-Checked by web search on 23 December 2026. Read the pages again before submitting.
+Read on 23 December 2026. Check again before submitting.
 
-- A public privacy policy address will be required, even for items that collect nothing ([December 2026 update](https://developer.chrome.com/blog/cws-updates-dec-2026)). `PRIVACY.md` on GitHub could serve. **To do.**
-- The privacy form gains an "I do not collect any user data" option (same page). Handling on the device must still be disclosed ([FAQ](https://developer.chrome.com/docs/webstore/program-policies/user-data-faq/)).
+- Listing text, images, privacy answers and a checklist are in `store/`. Not submitted.
+- A public privacy policy address will be required ([December 2026 update](https://developer.chrome.com/blog/cws-updates-dec-2026)). `PRIVACY.md` on GitHub serves.
+- Handling on the device must be disclosed ([FAQ](https://developer.chrome.com/docs/webstore/program-policies/user-data-faq)). The policy, the listing and the page do so.
 - Single purpose and the narrowest permissions ([policies](https://developer.chrome.com/docs/webstore/program-policies/policies)). Met.
-- Screenshots and listing text. **To do.** Image rules not checked.
 
-**Main risk:** the store rejects items that help people download YouTube content. We found [one report](https://groups.google.com/a/chromium.org/g/chromium-extensions/c/K17UE-7Bjgs) of such a rejection for an extension that copied transcripts, among other things. Chapter Desk does not fetch any, and says so. The listing must not suggest otherwise. "for YouTube" in the name also deserves a check against YouTube's brand rules.
+**Main risk:** the store rejects items that help people download YouTube content. We found [one report](https://groups.google.com/a/chromium.org/g/chromium-extensions/c/K17UE-7Bjgs) of such a rejection for an extension that copied transcripts, among other things. Chapter Desk does not fetch any, and says so. The listing must not suggest otherwise. "for YouTube" was dropped from the name in 0.4.1 because of YouTube's branding rules.
