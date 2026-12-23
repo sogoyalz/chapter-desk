@@ -50,3 +50,7 @@ The 0.1 prototype scored about 10% on a larger set of the same kind (`eval/repor
 These are written English, not podcasts, and a change of book is a sharper change than most conversations make. Both methods found every change in the Hindi and Hinglish checks, but those are a few invented conversations. Accuracy on real episodes is unknown. False cuts are above the plan's target of one per hour.
 
 The model is multilingual-e5-small (MIT, quantized), run by Transformers.js (Apache-2.0) and ONNX Runtime Web (MIT). `experiments/` holds the scripts that compared it with word matching. They need `@huggingface/transformers` installed separately.
+
+## License
+
+MIT, see `LICENSE`. The language model and runtime that `npm run setup` downloads keep their own licenses, listed in `extension/vendor/NOTICES.txt`.
