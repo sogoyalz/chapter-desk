@@ -10,3 +10,4 @@ The scripts use fake YouTube pages, so these remain.
 - [ ] Generate from a two-hour transcript on the slowest computer you support. Note the time and Chrome's memory use.
 - [ ] Use only the keyboard, then VoiceOver. Try 200% zoom and increased contrast.
 - [ ] Repeat with the packaged ZIP on a clean profile.
+- [ ] Read ten generated titles against the video. Mark each useful, vague or wrong.

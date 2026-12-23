@@ -43,6 +43,9 @@ if (import.meta.main) {
   for (const [name, es] of Object.entries(Object.groupBy(used, e => `${e.split}, ${e.kind}`))) group(name, es)
   for (const [name, es] of Object.entries(Object.groupBy(used, e => `show ${e.show}, ${e.split}`))) group(name, es, true)
   for (const [name, es] of Object.entries(Object.groupBy(used, e => `${e.split}, ${e.durationMs < 3.6e6 ? 'under 1 h' : e.durationMs < 7.2e6 ? '1–2 h' : 'over 2 h'}`))) group(name, es, true)
+  // Human marks are kept apart from publisher chapters. Publishers are scored too: that is the most a chapter list can be expected to reach.
+  const marked = used.filter(e => e.human).map(e => ({...e, published: e.boundaries, boundaries: e.human}))
+  if (marked.length) { engines.publisher = e => e.published; group('marked by a person', marked) }
   const pct = x => Math.round(x * 100) + '%'
   console.table(Object.fromEntries(Object.entries(report.sets).map(([k, r]) => [k, {episodes: r[ENGINE_VERSION].episodes, hours: r[ENGINE_VERSION].hours.toFixed(1), ...Object.fromEntries(['every 6 min', '0.3 model', ENGINE_VERSION, SEMANTIC_VERSION].map(n => [n, pct(r[n].f1[30])]))}])))
   const json = process.argv.indexOf('--json')

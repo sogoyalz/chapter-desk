@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.0
+
+- Find topic changes at several sizes at once. About twice as accurate as 0.3 on real podcasts, but it now always proposes chapters.
+- Choose fewer or more chapters. This replaces the shortest chapter setting.
+- Search lists the nearest parts when nobody said the exact words.
+- Paste or drop a transcript to start. Offer other titles for each chapter. Redo.
+- Accept recordings up to 12 hours, headings, and a few damaged caption lines.
+- Correct the accuracy claims. The 0.3 figures came from spliced books and do not hold for podcasts.
+
 ## 0.3.0
 
 - Find topic changes by meaning with a language model that ships inside the extension. Turn it off to use word matching.

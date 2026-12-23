@@ -23,6 +23,7 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
     ctx.route(re.compile(r'^https?://'), lambda r: r.fulfill(content_type='text/html', body='<title>fake watch page</title>'))
     worker = ctx.service_workers[0] if ctx.service_workers else ctx.wait_for_event('serviceworker', timeout=5000)
     ext_id = worker.url.split('/')[2]
+    assert worker.evaluate('chrome.action.onClicked.hasListeners()')  # a click in the first instant after install is lost
     def click(url):
         page = ctx.new_page(); page.goto(url); page.bring_to_front()
         cdp = ctx.browser.new_browser_cdp_session()

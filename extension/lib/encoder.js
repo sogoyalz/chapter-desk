@@ -1,6 +1,6 @@
 // Loads the packaged model. Every file comes from the extension itself.
 const here = path => new URL('../' + path, import.meta.url).href
-const BATCH = 8
+const BATCH = 4 // 8 is about a tenth slower and uses the same memory
 
 export async function loadEncoder() {
   const {env, pipeline} = await import('../vendor/transformers.js')

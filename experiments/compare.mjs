@@ -1,13 +1,12 @@
+// The experiment behind 0.3: how much meaning to mix with words.
 // node experiments/compare.mjs encode <dev|held-out> <cache.json> [runtime] [model cache]
 // node experiments/compare.mjs report <dev cache> <held-out cache>
 import {readFileSync, writeFileSync} from 'node:fs'
 import {createEncoder, dot, meanVector} from './encoder.js'
 import {proseEpisodes} from '../eval/prose.mjs'
 import {match, summarize} from '../eval/match.mjs'
-import {DEFAULTS} from '../extension/lib/engine.js'
+import {boundaryScorer, DEFAULTS, selectCuts} from '../eval/engine-0.3.mjs'
 import {BIN_MS, makeBins} from '../extension/lib/bins.js'
-import {boundaryScorer} from '../extension/lib/score.js'
-import {selectCuts} from '../extension/lib/select.js'
 
 const COUNT = 12
 const [mode, ...args] = process.argv.slice(2)

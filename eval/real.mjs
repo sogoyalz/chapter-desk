@@ -28,7 +28,10 @@ export function realEpisodes(split, load = importTranscript) {
       const durationMs = cues ? cues.at(-1).startMs + 5000 : null
       const all = chapters.map(c => ({startMs: Math.round(c.startTime * 1000), title: c.title})).sort((a, b) => a.startMs - b.startMs)
       const boundaries = [...new Set(all.map(c => c.startMs))].filter(ms => cues && ms > cues[0].startMs + 10000 && ms < durationMs)
-      out.push({...base, cues, error, durationMs, chapters: all, boundaries})
+      // Marks a person made with annotate.html, if any.
+      const marks = new URL(`human/${id}.human.json`, DIR)
+      const human = existsSync(marks) ? JSON.parse(readFileSync(marks, 'utf8')).chapters.map(c => Math.round(c.startTime * 1000)).filter(ms => cues && ms > cues[0].startMs + 10000) : null
+      out.push({...base, human, cues, error, durationMs, chapters: all, boundaries})
     }
   }
   return out

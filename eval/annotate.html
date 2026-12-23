@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mark chapter starts</title>
+<style>
+:root{color-scheme:light dark;font:16px/1.5 system-ui}body{max-width:52rem;margin:0 auto;padding:1rem}
+header{position:sticky;top:0;background:Canvas;padding:.5rem 0;border-bottom:1px solid GrayText}
+button,input{font:inherit}li{display:grid;grid-template-columns:5rem 1fr;gap:.5rem;padding:.2rem .4rem;cursor:pointer}
+ol{list-style:none;padding:0}li:hover,li:focus{outline:2px solid Highlight}li[aria-pressed=true]{background:Highlight;color:HighlightText;margin-top:1rem}
+li input{grid-column:2}time{font-variant-numeric:tabular-nums}
+</style>
+<h1>Mark chapter starts</h1>
+<p>For measuring Chapter Desk. Open a transcript, click each line where a new topic starts, and name it. Do this before looking at any generated or published chapters. Nothing leaves this page.</p>
+<header>
+  <input id="file" type="file" accept=".srt,.vtt,.txt" aria-label="Transcript file">
+  <input id="who" placeholder="Your initials" size="10" aria-label="Your initials">
+  <button id="save" disabled>Save my marks</button> <span id="count" role="status"></span>
+</header>
+<ol id="lines"></ol>
+<script type="module">
+import {importTranscript} from '../extension/lib/import/index.js'
+import {formatClockMs} from '../extension/lib/time.js'
+const el = id => document.getElementById(id), marks = new Map()
+let name = '', opened = 0
+const count = () => { el('count').textContent = marks.size + ' starts marked'; el('save').disabled = !marks.size }
+el('file').onchange = async () => {
+  const file = el('file').files[0]
+  if (!file) return
+  let cues
+  try { ({cues} = importTranscript(await file.text())) } catch (error) { el('count').textContent = error.message; return }
+  name = file.name.replace(/\.\w+$/, ''); opened = Date.now(); marks.clear(); count()
+  el('lines').replaceChildren(...cues.map(cue => {
+    const row = document.createElement('li'), time = document.createElement('time'), text = document.createElement('span')
+    time.textContent = formatClockMs(cue.startMs); text.textContent = cue.text
+    row.append(time, text); row.tabIndex = 0; row.setAttribute('role', 'button'); row.setAttribute('aria-pressed', 'false')
+    const toggle = () => {
+      const on = !marks.delete(cue.startMs)
+      row.setAttribute('aria-pressed', String(on))
+      if (on) {
+        const title = document.createElement('input')
+        title.placeholder = 'What is this part about?'; title.oninput = () => marks.set(cue.startMs, title.value)
+        marks.set(cue.startMs, ''); row.append(title); title.focus()
+      } else row.querySelector('input').remove()
+      count()
+    }
+    row.onclick = event => { if (event.target.tagName !== 'INPUT') toggle() }
+    row.onkeydown = event => { if (event.target === row && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); toggle() } }
+    return row
+  }))
+}
+el('save').onclick = () => {
+  const data = {annotation: 'human', annotator: el('who').value.trim() || 'unnamed', minutesSpent: Math.round((Date.now() - opened) / 60000),
+    chapters: [...marks].sort((a, b) => a[0] - b[0]).map(([ms, title]) => ({startTime: ms / 1000, title}))}
+  const link = document.createElement('a')
+  link.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], {type: 'application/json'}))
+  link.download = name + '.human.json'; link.click()
+}
+</script>
+</html>

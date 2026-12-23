@@ -2,14 +2,15 @@
 import {writeFileSync} from 'node:fs'
 import {episodes, build} from './fixtures.mjs'
 import {checkSplits, match, summarize} from './match.mjs'
-import {findCuts, ENGINE_VERSION, PROTOTYPE} from '../extension/lib/engine.js'
+import {findCuts, ENGINE_VERSION} from '../extension/lib/engine.js'
+import * as old from './engine-0.3.mjs'
 
-const starts = options => e => findCuts(e.cues, options).slice(1).map(c => c.startMs)
+const starts = (options, find = old.findCuts) => e => find(e.cues, options).slice(1).map(c => c.startMs)
 const engines = {
   'every 5 min': e => Array.from({length: Math.ceil(e.durationMs / 300000) - 1}, (_, i) => (i + 1) * 300000),
-  'prototype 0.1': starts(PROTOTYPE),
-  'no refinement': starts({refine: false}),
-  [ENGINE_VERSION]: starts({}),
+  'prototype 0.1': starts(old.PROTOTYPE),
+  '0.3 words': starts({}),
+  [ENGINE_VERSION]: starts({}, findCuts),
 }
 const leaks = checkSplits(episodes)
 if (leaks.length) throw Error(leaks.join('\n'))
