@@ -37,17 +37,18 @@ Node 24 or later. Run `npm run setup` once after cloning. It downloads the langu
 
 ## How good is it?
 
-Boundary F1 within 30 seconds on held-out spliced books, 12 episodes each. Settings were chosen on other books. Full numbers are in `eval/model-report.json`.
+Not accurate enough to rely on. Treat the chapters as a rough draft and check every start.
 
-| | Word matching | Language model |
-|---|---:|---:|
-| 5–15 minute topics | 78% | 89% |
-| 2–5 minute topics | 64% | 77% |
-| False cuts per hour on one book | 2.9 | 1.6 |
+Version 0.3 was scored on 53 real podcast episodes that were not used to choose its settings. The score is boundary F1 within 30 seconds of the publisher's own chapters.
 
-The 0.1 prototype scored about 10% on a larger set of the same kind (`eval/report.json`).
+| | Word matching | Language model | A chapter every 6 minutes |
+|---|---:|---:|---:|
+| 17 episodes with caption times | 15% | 15% | 17% |
+| 36 episodes with estimated times | 13% | 11% | 17% |
 
-These are written English, not podcasts, and a change of book is a sharper change than most conversations make. Both methods found every change in the Hindi and Hinglish checks, but those are a few invented conversations. Accuracy on real episodes is unknown. False cuts are above the plan's target of one per hour.
+**Correction:** this page used to say 64–89%. Those figures came from books spliced together (`eval/model-report.json`), where the changes of topic are much sharper than in conversation. They do not hold for podcasts.
+
+All of these episodes are in English. Hindi and Hinglish were only checked on a few invented conversations.
 
 The model is multilingual-e5-small (MIT, quantized), run by Transformers.js (Apache-2.0) and ONNX Runtime Web (MIT). `experiments/` holds the scripts that compared it with word matching. They need `@huggingface/transformers` installed separately.
 
