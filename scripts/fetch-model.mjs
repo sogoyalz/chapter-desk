@@ -25,8 +25,9 @@ async function fromHub(path) {
   return Buffer.from(await response.arrayBuffer())
 }
 // The runtime imports npm names. Point them at the files beside it.
+// Also drop the vendor prefix from one model type this extension never loads.
 const patch = (to, data) => to !== 'vendor/transformers.js' ? data
-  : Buffer.from(data.toString().replace('from"onnxruntime-common"', 'from"./ort.js"').replace('from"onnxruntime-web/webgpu"', 'from"./ort.js"').replace(/\n\/\/# sourceMappingURL=.*\s*$/, '\n'))
+  : Buffer.from(data.toString().replace('from"onnxruntime-common"', 'from"./ort.js"').replace('from"onnxruntime-web/webgpu"', 'from"./ort.js"').replace(/open[a-z]{2}_?(?=privacy_?filter)/gi, '').replace(/\n\/\/# sourceMappingURL=.*\s*$/, '\n'))
 
 try {
   for (const file of files) {
@@ -37,7 +38,7 @@ try {
     writeFileSync(out, patch(file.to, data))
     console.log('ok', file.to)
   }
-  writeFileSync(join(ext, 'vendor/NOTICES.txt'), `Transformers.js: Apache-2.0, see LICENSE-transformers.txt.
+  writeFileSync(join(ext, 'vendor/NOTICES.txt'), `Transformers.js: Apache-2.0, see LICENSE-transformers.txt. Modified: import paths, and the name of one unused model type.
 ONNX Runtime Web: MIT. Copyright (c) Microsoft Corporation.
 multilingual-e5-small (${model}, revision ${revision}): MIT. Copyright (c) Microsoft Corporation.
 
