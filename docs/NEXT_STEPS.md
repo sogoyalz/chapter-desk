@@ -4,7 +4,7 @@
 
 1. **Watch five people use it** (about 2 hours). Script in `PRODUCT_VALIDATION.md`. This decides whether to go on.
 2. **Mark one episode, and have a friend mark the same one** (about 40 minutes each). It shows how far two people agree, and so what accuracy is possible.
-3. **Try it in your everyday Chrome on real YouTube** (15 minutes). List in `tests/manual.md`.
+3. **Finish the checks that need a person**: screen reader, zoom, keyboard only, a slower computer. List in `tests/manual.md`. Playing on real YouTube is done.
 
 ## Decisions for you
 

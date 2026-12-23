@@ -1,6 +1,6 @@
 # Status, 23 December 2026
 
-Version 0.4.0, released on GitHub. Not in the Chrome Web Store.
+Version 0.4.1, released on GitHub. Not in the Chrome Web Store.
 
 | Feature | Status | Evidence |
 |---|---|---|
@@ -13,7 +13,7 @@ Version 0.4.0, released on GitHub. Not in the Chrome Web Store.
 | Falls back when the model fails | ✅ | Model removed, worker killed |
 | Finding chapters | 🟡 | 30–38% F1 on held-out shows |
 | Titles | 🟡 | 35% can be matched to their chapter |
-| Playing a chapter on YouTube | 🟠 | Tested against a fake YouTube page only |
+| Playing a chapter on YouTube | ✅ | The owner tried 0.4.1 on real YouTube. Automated tests use a fake page |
 | Hindi and Hinglish | 🟠 | Invented examples only |
 | Screen reader, zoom, everyday Chrome | 🟠 | Not tested by a person |
 | Recognising a one-topic recording | 🔴 | Always proposes chapters |

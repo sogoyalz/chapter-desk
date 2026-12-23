@@ -8,12 +8,11 @@ Rules checked on 23 December 2026.
 - [x] Name without "YouTube", as its [branding rules](https://developers.google.com/youtube/terms/branding-guidelines) ask
 - [x] Icon, five screenshots and two tiles at the [required sizes](https://developer.chrome.com/docs/webstore/images)
 - [x] Listing text, privacy answers and test steps in `LISTING.md`
-- [x] Privacy policy, and a notice in the page before any data is used
+- [x] Privacy policy, public on GitHub, and a notice in the page before any data is used
+- [x] 0.4.1 tried by the owner on real YouTube
 
 ## Only you can do
 
-- [ ] **Try 0.4.1 on real YouTube.** Follow `tests/manual.md`. Do not submit before this
-- [ ] Make sure the privacy policy on GitHub is the updated one
 - [ ] [Register](https://developer.chrome.com/docs/webstore/register) as a developer. There is a one-time fee. The email address cannot be changed later
 - [ ] Turn on 2-Step Verification for that Google account
 - [ ] Say whether you are a [trader](https://developer.chrome.com/docs/webstore/program-policies/trader-disclosure). This is a legal statement about you
