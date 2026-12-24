@@ -69,6 +69,22 @@ Publisher titles used as queries on held-out shows (771). Right means inside tha
 
 Real queries may use other words than an editor who heard the episode, so expect less in use.
 
+### 0.4.3: whole questions
+
+`eval/search.mjs` scores what the page shows, exact matches included. It counts more titles than the table above, so compare only within this one. First result / in first five:
+
+| | Before | After |
+|---|---:|---:|
+| Development titles (716) | 63% / 81% | 65% / 83% |
+| Development questions (18, one lecture) | 72% / 94% | 83% / 100% |
+| **Held-out titles (809)** | 67% / 84% | 70% / 86% |
+| **Held-out questions (26, two lectures)** | 77% / 85% | 73% / 88% |
+
+- The gain is small. On held-out questions it is one or two questions either way, which is no real change.
+- The change began with one failed question, "why coming second can feel worse than coming third". It went from 7th to 4th. The list of all-purpose verbs was kept partly because it helped that question, so it is not independent evidence. "coming second" alone still misses: the lecturer says "silver medalist".
+- Ranking by words and meaning together put the right part in the first five about 2 points more often on development titles, but moved that question down and must wait for the model. Not shipped.
+- The questions and their answers were written by the project, from outlines, before the search was changed.
+
 ## Speed and memory
 
 Packaged build, Chrome for Testing 156, 10-core Mac, one run each on a real No Agenda transcript. Slower computers were not tested.
@@ -95,3 +111,4 @@ Packaged build, Chrome for Testing 156, 10-core Mac, one run each on a real No A
     node experiments/embed-real.mjs held-out eval/private/vectors <transformers.js> <model cache>
     node eval/real-run.mjs --json eval/real-report.json
     node experiments/search.mjs held-out <transformers.js> <model cache>
+    node eval/search.mjs held-out

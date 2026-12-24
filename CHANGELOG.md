@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.3
+
+- Search copes better with whole questions. When nobody said the exact words, it now ignores filler such as "why" and "come", joins word endings ("monkeys", "monkey"), and ranks with BM25. On held-out shows the right part is first for 70% of chapter titles (was 67%) and in the first five for 86% (was 84%). On 26 whole questions the result is about the same as before.
+- New search benchmark with whole questions: `eval/search.mjs`.
+
 ## 0.4.2
 
 - Keyboard and screen reader users land on the new chapters, not back at the top of the page.

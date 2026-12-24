@@ -66,7 +66,7 @@ Requested only when the user presses "Save on this device". It keeps the video I
 
 **Data usage.** Nothing leaves the device and the developer receives nothing, so our reading is that no collection category applies. From January 2027 this becomes the box "I do not collect any user data". Handling on the device still has to be disclosed, which the policy, the description and the page itself do. You make this statement, so read the form's own definitions first.
 
-**Certifications:** all true for version 0.4.2. Data is not sold, not used for anything unrelated, and not used for credit decisions.
+**Certifications:** all true for version 0.4.3. Data is not sold, not used for anything unrelated, and not used for credit decisions.
 
 **Privacy policy:** https://github.com/sogoyalz/chapter-desk/blob/main/PRIVACY.md
 

@@ -4,7 +4,7 @@ Rules checked on 23 December 2026.
 
 ## Ready
 
-- [x] Package `dist/chapter-desk-0.4.2.zip`, 89 MB. The limit is 2 GB
+- [x] Package `dist/chapter-desk-0.4.3.zip`, 89 MB. The limit is 2 GB
 - [x] Name without "YouTube", as its [branding rules](https://developers.google.com/youtube/terms/branding-guidelines) ask
 - [x] Icon, five screenshots and two tiles at the [required sizes](https://developer.chrome.com/docs/webstore/images)
 - [x] Listing text, privacy answers and test steps in `LISTING.md`

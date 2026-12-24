@@ -5,7 +5,7 @@ import {catalog as shipped} from '../extension/lib/catalog-data.js'
 import {resolve} from '../extension/lib/catalog.js'
 import {emptyState, reduce} from '../extension/lib/editor.js'
 import {creatorProblems, serialize} from '../extension/lib/export.js'
-import {buildIndex, closest, find} from '../extension/lib/search.js'
+import {buildIndex, closest, find, stem} from '../extension/lib/search.js'
 import {createJobs} from '../extension/lib/jobs.js'
 import {createStore} from '../extension/lib/storage.js'
 
@@ -125,4 +125,25 @@ test('a topic nobody phrased exactly still leads to the right part', () => {
   assert.equal(closest(index, 'film gaana song')[0].startMs, 150000)
   assert.deepEqual(closest(index, 'of the'), [])
   assert.deepEqual(closest(index, 'zebra'), [])
+})
+
+test('whole questions find the part that answers them', () => {
+  const cue = (id, startMs, text) => ({id, startMs, text})
+  const index = buildIndex([
+    cue(1, 0, 'So what does it come to and why does anyone do what they do'),
+    cue(2, 30000, 'Coming up, why people come and how they go about coming here'),
+    cue(3, 60000, 'The monkey learned to press a button when it saw a light'),
+    cue(4, 90000, 'And then they got a small reward'),
+    cue(5, 150000, 'Rain is expected over the weekend'),
+  ])
+  assert.equal(closest(index, 'why do monkeys come to press the buttons')[0].cueId, 3)
+  assert.equal(closest(index, 'how did they come here').length > 0, true)
+  assert.ok(closest(index, 'why coming').length > 0, 'only filler words still search')
+  assert.deepEqual(closest(buildIndex([]), 'monkey'), [])
+  assert.deepEqual(closest(index, '???'), [])
+})
+
+test('word endings', () => {
+  for (const [a, b] of [['monkeys', 'monkey'], ['sleeping', 'sleep'], ['stopped', 'stop'], ['studies', 'study'], ['crossing', 'cross'], ['glasses', 'glass'], ['houses', 'house']]) assert.equal(stem(a), stem(b), a)
+  for (const word of ['bus', 'glass', 'king', 'कहानी', '2026']) assert.equal(stem(word), word)
 })

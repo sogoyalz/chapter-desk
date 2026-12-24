@@ -1,11 +1,11 @@
-# Status, 23 December 2026
+# Status, 24 December 2026
 
-Version 0.4.2, released on GitHub. Not in the Chrome Web Store.
+Version 0.4.3, released on GitHub. Not in the Chrome Web Store.
 
 | Feature | Status | Evidence |
 |---|---|---|
 | Read pasted text, SRT and WebVTT | ✅ | Unit tests, 106 real transcripts |
-| Search: exact, then nearest parts | ✅ | 771 held-out queries |
+| Search: exact, then nearest parts | ✅ | 809 held-out titles, 26 whole questions |
 | Edit, add, merge, delete, undo, redo | ✅ | Browser tests |
 | Copy, download, creator check | ✅ | Browser tests with a simulated clipboard |
 | Save, reopen, delete | ✅ | Browser tests, with restart and update from 0.3 |
@@ -23,4 +23,4 @@ Version 0.4.2, released on GitHub. Not in the Chrome Web Store.
 
 ✅ works · 🟡 works, weak · 🟠 not verified for real · 🔴 does not work · ⚪ not built or not started
 
-**Tests:** 61 unit tests and three browser suites run on GitHub for every push, on Linux and Windows with a current Chromium, and on Linux with Chrome 122, the oldest version allowed. A script cannot press the toolbar button in Chrome 122, so there the button itself and same-tab play are not covered. macOS is tested by hand.
+**Tests:** 63 unit tests and three browser suites run on GitHub for every push, on Linux and Windows with a current Chromium, and on Linux with Chrome 122, the oldest version allowed. A script cannot press the toolbar button in Chrome 122, so there the button itself and same-tab play are not covered. macOS is tested by hand.

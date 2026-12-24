@@ -1,0 +1,63 @@
+{
+ "about": "Whole questions, as a person would type them, with the part that answers each. Written from an outline before the search was changed. Transcripts are MIT OpenCourseWare, CC BY-NC-SA 4.0, and are not in this repository.",
+ "lectures": {
+  "speak": {"split": "dev", "transcript": "https://ocw.mit.edu/courses/res-tll-005-how-to-speak-january-iap-2018/0aab9d7eeadf50569ad7b7129ea43581_Unzc731iCUY.vtt", "questions": [
+   ["why he was a better skier than a famous athlete", "1:00", "2:40"],
+   ["why you should not start a talk with a joke", "5:00", "5:45"],
+   ["how long should you wait after asking the audience a question", "8:50", "10:00"],
+   ["why the lights should stay on during a talk", "11:00", "12:00"],
+   ["what should you do with your hands while speaking", "14:50", "16:30"],
+   ["the play where someone burns a manuscript", "17:00", "18:45"],
+   ["the demonstration with a spinning bicycle wheel", "18:45", "21:00"],
+   ["the professor who let a heavy ball swing at his face", "20:50", "22:15"],
+   ["why is it bad to have too many words on a slide", "25:00", "29:00"],
+   ["what size should the text on my slides be", "28:50", "30:00"],
+   ["why are laser pointers a bad idea", "29:50", "32:00"],
+   ["how do you inspire students", "36:30", "40:30"],
+   ["why your supervisor is the wrong person to practise in front of", "42:20", "44:00"],
+   ["what do they look for in a job interview talk", "44:00", "46:30"],
+   ["how do you make people remember your work", "48:30", "53:10"],
+   ["what should you put on the last slide", "53:00", "57:00"],
+   ["is it a good idea to finish with a joke", "56:45", "57:50"],
+   ["why shouldn't you say thank you at the end", "57:40", "61:30"]
+  ]},
+  "memory": {"split": "held-out", "transcript": "https://ocw.mit.edu/courses/9-00sc-introduction-to-psychology-fall-2011/c3e7e8089d3c5bee904f2d90703cd669_76O3rulk844.vtt", "questions": [
+   ["how many numbers can you keep in your head", "5:00", "8:20"],
+   ["why do chess masters remember the board better than beginners", "8:20", "11:30"],
+   ["the divers who learned words under the sea", "23:45", "25:00"],
+   ["does sleeping after you study help you remember", "27:00", "29:20"],
+   ["the man who could never forget anything", "35:00", "40:00"],
+   ["why was having a perfect memory bad for him", "37:50", "39:50"],
+   ["do people really remember where they were on 9/11", "41:00", "43:50"],
+   ["how can a question change what a witness thinks they saw", "44:00", "45:50"],
+   ["making someone believe they got lost as a child", "45:40", "47:20"],
+   ["people who think they met Bugs Bunny at Disneyland", "47:10", "48:30"],
+   ["why do people remember a word that was never on the list", "32:50", "35:00"],
+   ["why are the first and last words on a list easier to remember", "17:50", "20:00"],
+   ["how fast do we forget what we learned", "19:50", "21:00"],
+   ["at what age is your memory the best", "16:45", "17:50"],
+   ["do we remember the meaning or the exact words", "31:00", "32:50"]
+  ]},
+  "consciousness": {"split": "held-out", "transcript": "https://ocw.mit.edu/courses/9-00sc-introduction-to-psychology-fall-2011/7441c9a715315445a0df38f99846009d_QvK6YdFKMY8.vtt", "questions": [
+   ["how can blind people still react to a light", "4:00", "9:00"],
+   ["the experiment with monkeys and lights", "9:00", "12:20"],
+   ["can babies see things without being aware of them", "12:00", "16:00"],
+   ["why do some patients only eat half of their food", "17:00", "19:00"],
+   ["the woman who puts makeup on half of her face", "17:30", "19:00"],
+   ["people who don't believe their own arm is paralyzed", "20:20", "26:00"],
+   ["what happens when you put cold water in someone's ear", "23:50", "26:00"],
+   ["the patient who draws only half of a flower", "27:45", "30:00"],
+   ["what happens when you ask them to find the middle of a line", "31:45", "33:00"],
+   ["imagining a town square from the opposite side", "34:50", "37:30"],
+   ["choosing which of two houses you would like to live in", "46:40", "48:00"]
+  ]},
+  "emotion": {"split": "reported case", "transcript": "https://ocw.mit.edu/courses/9-00sc-introduction-to-psychology-fall-2011/3c508fc205d4593b956a8455d33dfe16_t73rjeOj0eY.vtt", "questions": [
+   ["why coming second can feel worse than coming third", "22:55", "23:55"],
+   ["coming second can feel worse than coming third", "22:55", "23:55"],
+   ["coming second", "22:55", "23:55"],
+   ["second worse than third", "22:55", "23:55"],
+   ["the experiment where men walked across a scary bridge", "16:45", "18:55"],
+   ["how a baby decides whether to crawl over a drop", "30:00", "31:20"]
+  ]}
+ }
+}

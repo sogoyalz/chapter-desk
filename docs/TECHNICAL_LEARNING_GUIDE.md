@@ -55,7 +55,7 @@ Titles only reuse words from the transcript. That is why they are never invented
 
 ## 5. Search
 
-First an exact phrase search over the whole text, including phrases that run across lines. If nobody said the phrase, `closest` ranks half-minutes by weighted cosine with the query. On real chapter titles used as queries, exact search found nothing 85–88% of the time. Ranking put the right part first 56–60% of the time.
+First an exact phrase search over the whole text, including phrases that run across lines. If nobody said the phrase, `closest` ranks half-minutes with BM25: rare words count more, repeats count less each time, and a word said in the half-minute before or after counts a little. Filler words in the question are ignored and English word endings are joined. On real chapter titles used as queries, exact search found nothing 85–88% of the time. With exact matches and ranking together, the right part comes first for 70% of held-out titles.
 
 ## 6. Running a model in a browser
 
