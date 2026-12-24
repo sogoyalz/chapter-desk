@@ -11,10 +11,15 @@ const root = fileURLToPath(new URL('..', import.meta.url)), ext = join(root, 'ex
 const {model, revision, files} = JSON.parse(readFileSync(join(root, 'scripts/model-files.json'), 'utf8'))
 const temp = mkdtempSync(join(tmpdir(), 'chapter-desk-')), packages = {}
 
+// On Windows npm is a script that Node cannot start, so run its code directly.
+function npm(args, cwd) {
+  const cli = process.env.npm_execpath, options = {cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore']}
+  return cli ? execFileSync(process.execPath, [cli, ...args], options) : execFileSync('npm', args, options)
+}
 function fromPackage(name, path) {
   if (!packages[name]) {
     const dir = packages[name] = mkdtempSync(join(temp, 'p-'))
-    const [{filename}] = JSON.parse(execFileSync('npm', ['pack', name, '--json', '--ignore-scripts', '--pack-destination', dir], {cwd: dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore']}))
+    const [{filename}] = JSON.parse(npm(['pack', name, '--json', '--ignore-scripts', '--pack-destination', dir], dir))
     execFileSync('tar', ['-xzf', filename], {cwd: dir})
   }
   return readFileSync(join(packages[name], 'package', path))

@@ -67,10 +67,11 @@ jobs:
             python -c "from playwright.sync_api import sync_playwright as p; b = p().start(); print('CHROME=' + b.chromium.executable_path); b.stop()" >> "$GITHUB_ENV"
           fi
       - name: Main browser checks
+        id: main
         run: python tests/browser.py "$CHROME"
       - name: Toolbar button
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.main.outcome != 'skipped' }}
         run: python tests/toolbar.py "$CHROME"
       - name: Refresh, restart, offline, crash
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.main.outcome != 'skipped' }}
         run: python tests/lifecycle.py "$CHROME"
