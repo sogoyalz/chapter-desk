@@ -12,7 +12,12 @@ self.onmessage = async ({data: {jobId, sourceVersion, options, cues, useModel, v
     if (!vectors) {
       progress({phase: 'Loading the language model'})
       const encode = await loadEncoder()
-      vectors = await encode(passages(cues, bins), (done, total) => progress({phase: 'Reading the transcript, ' + Math.round(100 * done / total) + '%'}))
+      let said = -1
+      vectors = await encode(passages(cues, bins), (done, total) => {
+        // Every message is read aloud by screen readers, so send only ten.
+        const percent = Math.floor(10 * done / total) * 10
+        if (percent !== said) progress({phase: 'Reading the transcript, ' + (said = percent) + '%'})
+      })
     }
     method = 'model'
   } catch (error) { console.warn('Language model unavailable:', error); vectors = undefined }

@@ -55,8 +55,8 @@ jobs:
         if: runner.os != 'Windows'
         run: |
           npm run package
-          unzip -q dist/*.zip -d "$RUNNER_TEMP/package"
-          echo "CHAPTER_DESK_EXT=$RUNNER_TEMP/package" >> "$GITHUB_ENV"
+          unzip -q dist/*.zip -d "$RUNNER_TEMP/extension"
+          echo "CHAPTER_DESK_EXT=$RUNNER_TEMP/extension" >> "$GITHUB_ENV"
       - name: Get the browser
         run: |
           pip install playwright==1.66.1
@@ -74,6 +74,12 @@ jobs:
       - name: Toolbar button
         if: ${{ !cancelled() && steps.main.outcome != 'skipped' }}
         run: python tests/toolbar.py "$CHROME"
+      - name: Accessibility
+        if: ${{ !cancelled() && steps.main.outcome != 'skipped' }}
+        run: |
+          cd "$RUNNER_TEMP" && npm pack axe-core@4.14.1 --silent && tar -xzf axe-core-4.14.1.tgz
+          echo '29348999450cdf2849a8e70b7912fc2da85a849da39c0d0d5394f51d4a9ed95c  package/axe.min.js' | sha256sum -c
+          cd - && python tests/accessibility.py "$CHROME" "$RUNNER_TEMP/package/axe.min.js"
       - name: Refresh, restart, offline, crash
         if: ${{ !cancelled() && steps.main.outcome != 'skipped' }}
         run: python tests/lifecycle.py "$CHROME"

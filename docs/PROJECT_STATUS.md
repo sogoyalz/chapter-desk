@@ -1,6 +1,6 @@
 # Status, 23 December 2026
 
-Version 0.4.1, released on GitHub. Not in the Chrome Web Store.
+Version 0.4.2. The latest GitHub release may be older. Not in the Chrome Web Store.
 
 | Feature | Status | Evidence |
 |---|---|---|
@@ -15,7 +15,7 @@ Version 0.4.1, released on GitHub. Not in the Chrome Web Store.
 | Titles | 🟡 | 35% can be matched to their chapter |
 | Playing a chapter on YouTube | ✅ | The owner tried 0.4.1 on real YouTube. Automated tests use a fake page |
 | Hindi and Hinglish | 🟠 | Invented examples only |
-| Screen reader, zoom, everyday Chrome | 🟠 | Not tested by a person |
+| Accessibility | 🟡 | Automated checks pass: axe-core, keyboard only, 200% and 400% zoom, high contrast. No person has tried a screen reader |
 | Recognising a one-topic recording | 🔴 | Always proposes chapters |
 | Getting transcripts for any video | 🔴 | Not possible within the rules |
 | Semantic search | ⚪ | Measured, not shipped |

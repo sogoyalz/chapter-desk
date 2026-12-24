@@ -25,6 +25,7 @@ Node 24 or later. Run `npm run setup` once after cloning. It downloads the langu
 | `python3 tests/browser.py <chromium>` | Drives the real extension. Needs Playwright for Python |
 | `python3 tests/toolbar.py <chromium>` | Presses the real toolbar button. Same needs |
 | `python3 tests/lifecycle.py <chromium>` | Refresh, restart, update, offline, a killed worker |
+| `python3 tests/accessibility.py <chromium> <axe.min.js>` | axe-core, keyboard only, zoom, high contrast |
 | `python3 tests/performance.py <chromium> <long .srt>` | Time and memory by length |
 
 GitHub runs the unit and browser tests on every push (`.github/workflows/test.yml`). `tests/manual.md` lists what still needs a person. Branded Chrome ignores the flag these scripts use to load extensions, so give them Chromium or Chrome for Testing.

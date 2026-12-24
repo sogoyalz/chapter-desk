@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.2
+
+- Keyboard and screen reader users land on the new chapters, not back at the top of the page.
+- Screen readers hear progress in steps of ten percent, which chapter a control belongs to, and "check start" with its chapter.
+
 ## 0.4.1
 
 - Shorten the name to Chapter Desk.

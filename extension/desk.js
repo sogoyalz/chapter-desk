@@ -37,6 +37,7 @@ const plural = (n, word, many = word + 's') => n + ' ' + (n === 1 ? word : many)
 function timeLink(ms) {
   if (!target.id) return make('span', {className: 'time', textContent: formatClockMs(ms)})
   const link = make('a', {className: 'time', textContent: formatClockMs(ms), href: watchUrl(target.id, ms), target: '_blank', rel: 'noopener noreferrer'})
+  link.setAttribute('aria-label', 'Play from ' + formatClockMs(ms))
   link.onclick = event => {
     if (!el('reuse').checked || event.metaKey || event.ctrlKey || event.shiftKey) return
     event.preventDefault()
@@ -87,7 +88,7 @@ function refreshExport() {
 function row(chapter, i) {
   const name = 'chapter ' + (i + 1)
   const input = make('input', {className: 'title', value: chapter.title, maxLength: 120, id: 'title-' + chapter.id})
-  input.setAttribute('aria-label', 'Title of ' + name)
+  input.setAttribute('aria-label', 'Title of ' + name + (chapter.needsReview ? ', check start' : ''))
   input.oninput = () => {
     state = reduce(state, {type: 'rename', id: chapter.id, title: input.value})
     el('undo').disabled = false
@@ -120,6 +121,8 @@ function row(chapter, i) {
     make('div', {className: 'bar'},
       ...(i ? [make('button', {type: 'button', className: 'quiet', textContent: 'Merge into previous', onclick: remove('merge')})] : []),
       make('button', {type: 'button', className: 'quiet', textContent: 'Delete', onclick: remove('delete')})))
+  more.setAttribute('role', 'group')
+  more.setAttribute('aria-label', 'Edit ' + name)
   const toggle = make('button', {type: 'button', className: 'quiet', textContent: 'Edit', id: 'edit-' + chapter.id})
   toggle.setAttribute('aria-label', 'Edit ' + name)
   toggle.setAttribute('aria-expanded', 'false')
@@ -167,8 +170,15 @@ function hitRows(query) {
 
 // Loading and analysis -------------------------------------------------------
 function busy(on) {
+  // Hiding a focused button would send keyboard users back to the top.
+  const [now, next] = on ? ['run', 'cancel'] : ['cancel', 'run'], move = document.activeElement === el(now)
   el('run').hidden = on
   el('cancel').hidden = !on
+  if (move) el(next).focus()
+}
+// For when the control that was just used is about to disappear.
+function focusResults() {
+  if (document.activeElement === document.body || el('source').contains(document.activeElement) || el('preview').contains(document.activeElement)) el('results-title').focus()
 }
 function setCues(next, label) {
   cues = next
@@ -213,6 +223,7 @@ function accept({source, chapters, method, fellBack}) {
   engineVersion = method === 'model' ? SEMANTIC_VERSION : ENGINE_VERSION
   setCues(source.cues, source.version)
   show(chapters, 'Generated draft')
+  focusResults()
   el('source').open = chapters.length === 1
   say(chapters.length === 1 ? 'No clear topic change found. Search for a phrase, or add chapters yourself.' : plural(chapters.length, 'draft chapter') + ' ready. Check the starts before sharing.')
   if (fellBack) say(el('status').textContent + ' The language model could not run, so word matching was used.')
@@ -315,10 +326,10 @@ document.addEventListener('drop', event => {
   takeFile(event.dataTransfer.files[0])
 })
 el('replace').onclick = () => { if (pending) accept(pending); el('results-title').scrollIntoView() }
-el('keep').onclick = () => { pending = null; el('preview').hidden = true; say('Kept your current chapters.') }
+el('keep').onclick = () => { focusResults(); pending = null; el('preview').hidden = true; say('Kept your current chapters.') }
 el('query').oninput = () => { if (!el('query').value.trim()) say('', false, 'notice'); render() }
-el('undo').onclick = () => dispatch({type: 'undo'})
-el('redo').onclick = () => dispatch({type: 'redo'})
+// A button with nothing left to do is disabled and loses focus, so pass it on.
+for (const [type, other] of [['undo', 'redo'], ['redo', 'undo']]) el(type).onclick = () => { dispatch({type}); if (el(type).disabled) el(other).focus() }
 el('add').onsubmit = event => {
   event.preventDefault()
   let ms
