@@ -23,4 +23,4 @@ Version 0.4.1, released on GitHub. Not in the Chrome Web Store.
 
 ✅ works · 🟡 works, weak · 🟠 not verified for real · 🔴 does not work · ⚪ not built or not started
 
-**Tests:** 61 unit tests and three browser suites pass on the packaged ZIP in Chrome for Testing 156.
+**Tests:** 61 unit tests and three browser suites run on GitHub for every push, on Linux and Windows with a current Chromium, and on Linux with Chrome 122, the oldest version allowed. A script cannot press the toolbar button in Chrome 122, so there the button itself and same-tab play are not covered. macOS is tested by hand.

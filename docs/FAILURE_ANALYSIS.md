@@ -14,4 +14,5 @@
 | F-10 | High | One-topic recordings are cut about 10 times an hour | Scores are relative to the episode. Raw scores could not tell (AUC 0.38) | **Open.** Use "Fewer", or delete | `eval/report.json` |
 | F-11 | Medium | A language switch looks like a topic change | Words and vectors both shift | **Open.** The model ranks real changes higher (12 of 12), but both still cut | `experiments/languages.mjs` |
 | F-12 | Low | The toolbar test sometimes timed out | It clicked before the background script was ready, just after install | Test fixed. A second click always worked | `tests/toolbar.py` |
+| F-14 | Medium | On Windows, `npm run setup` failed and `npm test` ran nothing but reported success | Node cannot start npm's script there, and quotes are read differently | Fixed | `.github/workflows/test.yml` |
 | F-13 | **Critical** | Most viewers have no transcript to paste | YouTube gives captions only to people who can edit the video | **Open. Cannot be fixed by code** | `docs/IMPROVEMENTS.md` |

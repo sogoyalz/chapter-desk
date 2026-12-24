@@ -45,7 +45,9 @@ jobs:
           key: model-${{ hashFiles('scripts/model-files.json', 'scripts/fetch-model.mjs') }}
           enableCrossOsArchive: true
       - name: Unit tests
-        run: npm test
+        run: |
+          npm test | tee "$RUNNER_TEMP/unit.txt"
+          grep -qE '^(ℹ|#) pass [1-9]' "$RUNNER_TEMP/unit.txt" # no tests found must not count as success
       - name: Get the language model
         if: steps.model.outputs.cache-hit != 'true'
         run: npm run setup
