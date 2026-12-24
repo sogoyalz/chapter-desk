@@ -1,6 +1,6 @@
 # Status, 23 December 2026
 
-Version 0.4.2. The latest GitHub release may be older. Not in the Chrome Web Store.
+Version 0.4.2, released on GitHub. Not in the Chrome Web Store.
 
 | Feature | Status | Evidence |
 |---|---|---|
