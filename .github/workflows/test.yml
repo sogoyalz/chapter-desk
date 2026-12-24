@@ -1,0 +1,76 @@
+name: Tests
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  browser:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: Linux, os: ubuntu-latest}
+          - {name: Windows, os: windows-latest}
+          # The oldest version the manifest allows
+          - {name: Chrome 122, os: ubuntu-latest, chrome: 122.0.6261.128}
+    defaults:
+      run:
+        shell: bash
+    env:
+      PYTHONUTF8: 1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: model
+        with:
+          path: |
+            extension/model
+            extension/vendor
+          key: model-${{ hashFiles('scripts/model-files.json', 'scripts/fetch-model.mjs') }}
+          enableCrossOsArchive: true
+      - name: Unit tests
+        run: npm test
+      - name: Get the language model
+        if: steps.model.outputs.cache-hit != 'true'
+        run: npm run setup
+      - name: Check and unpack the package
+        if: runner.os != 'Windows'
+        run: |
+          npm run package
+          unzip -q dist/*.zip -d "$RUNNER_TEMP/package"
+          echo "CHAPTER_DESK_EXT=$RUNNER_TEMP/package" >> "$GITHUB_ENV"
+      - name: Get the browser
+        run: |
+          pip install playwright==1.66.1
+          if [ '${{ runner.os }}' = Linux ]; then playwright install --with-deps chromium; else playwright install chromium; fi
+          if [ -n '${{ matrix.chrome }}' ]; then
+            curl -fsSL -o "$RUNNER_TEMP/chrome.zip" 'https://storage.googleapis.com/chrome-for-testing-public/${{ matrix.chrome }}/linux64/chrome-linux64.zip'
+            unzip -q "$RUNNER_TEMP/chrome.zip" -d "$RUNNER_TEMP"
+            echo "CHROME=$RUNNER_TEMP/chrome-linux64/chrome" >> "$GITHUB_ENV"
+          else
+            python -c "from playwright.sync_api import sync_playwright as p; b = p().start(); print('CHROME=' + b.chromium.executable_path); b.stop()" >> "$GITHUB_ENV"
+          fi
+      - name: Main browser checks
+        run: python tests/browser.py "$CHROME"
+      - name: Toolbar button
+        if: ${{ !cancelled() }}
+        run: python tests/toolbar.py "$CHROME"
+      - name: Refresh, restart, offline, crash
+        if: ${{ !cancelled() }}
+        run: python tests/lifecycle.py "$CHROME"

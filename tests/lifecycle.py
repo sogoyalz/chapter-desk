@@ -4,7 +4,7 @@ YouTube is faked locally.
 Usage: python3 tests/lifecycle.py <path to chromium> [folder of the previous version]
 """
 from pathlib import Path
-from playwright.sync_api import sync_playwright, expect
+from playwright.sync_api import Error, sync_playwright, expect
 import os, re, shutil, sys, tempfile
 
 root = Path(__file__).resolve().parents[1]
@@ -19,7 +19,7 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
         if installed.exists(): shutil.rmtree(installed)
         shutil.copytree(source, installed)
     def launch():
-        ctx = pw.chromium.launch_persistent_context(str(Path(tmp) / 'profile'), executable_path=sys.argv[1], headless=True, args=[
+        ctx = pw.chromium.launch_persistent_context(str(Path(tmp) / 'profile'), executable_path=sys.argv[1], headless=False, args=['--headless=new', 
             f'--disable-extensions-except={installed}', f'--load-extension={installed}', '--enable-unsafe-extension-debugging', '--host-resolver-rules=MAP * ~NOTFOUND'])
         ctx.set_default_timeout(15000)
         ctx.route(re.compile(r'^https?://'), lambda r: r.fulfill(content_type='text/html', body='<title>fake watch page</title>'))
@@ -55,9 +55,13 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
     watch.evaluate(f"history.pushState(null, '', '/watch?v={OTHER}')"); watch.bring_to_front()
     cdp = ctx.browser.new_browser_cdp_session()
     tab = next(t for t in cdp.send('Target.getTargets', {'filter': [{'type': 'tab'}]})['targetInfos'] if OTHER in t['url'])
-    with ctx.expect_page() as opened: cdp.send('Extensions.triggerAction', {'id': base.split('/')[2], 'targetId': tab['targetId']})
-    opened.value.wait_for_url(f'**#{OTHER}&tab=*')
-    print('ok in-page navigation binds the video now on screen')
+    try:
+        with ctx.expect_page() as opened: cdp.send('Extensions.triggerAction', {'id': base.split('/')[2], 'targetId': tab['targetId']})
+        opened.value.wait_for_url(f'**#{OTHER}&tab=*')
+        print('ok in-page navigation binds the video now on screen')
+    except Error as error:
+        if "wasn't found" not in str(error): raise
+        print('-- skipped in-page navigation: this Chrome cannot press the button for a script')
 
     page = desk(ctx, base, OTHER); page.fill('#raw', sample)
     for _ in range(6): page.evaluate("document.getElementById('run').click()")

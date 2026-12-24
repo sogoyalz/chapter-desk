@@ -16,7 +16,7 @@ cues += [(t + end, text) for t, text in cues]  # long enough for five hours
 clip = lambda m: '\n'.join(f'{t // 3600}:{t // 60 % 60:02}:{t % 60:02} {text}' for t, text in cues if t < m * 60)
 
 with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
-    ctx = pw.chromium.launch_persistent_context(tmp, executable_path=sys.argv[1], headless=True, args=[
+    ctx = pw.chromium.launch_persistent_context(tmp, executable_path=sys.argv[1], headless=False, args=['--headless=new', 
         f'--disable-extensions-except={ext}', f'--load-extension={ext}', '--host-resolver-rules=MAP * ~NOTFOUND'])
     worker = ctx.service_workers[0] if ctx.service_workers else ctx.wait_for_event('serviceworker')
     page = ctx.new_page(); page.goto(worker.url.replace('launch.js', 'desk.html'))

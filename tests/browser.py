@@ -3,7 +3,7 @@
 Usage: python3 tests/browser.py [path to chromium] [folder for screenshots]
 """
 from pathlib import Path
-from playwright.sync_api import sync_playwright, expect
+from playwright.sync_api import Error, sync_playwright, expect
 import os, re, shutil, sys, tempfile, time
 
 root = Path(__file__).resolve().parents[1]
@@ -18,13 +18,14 @@ def asked_for(ctx, page, end):
     """The address a tab was sent to, even when it could not load."""
     cdp = ctx.new_cdp_session(page)
     for _ in range(50):
-        urls = [x for e in cdp.send('Page.getNavigationHistory')['entries'] for x in (e['url'], e['userTypedURL'])]
+        try: urls = [x for e in cdp.send('Page.getNavigationHistory')['entries'] for x in (e['url'], e['userTypedURL'])]
+        except Error: urls = []  # Chrome 122 needs a moment to attach to a new tab
         if any(end in u for u in urls): return True
         page.wait_for_timeout(100)
     raise AssertionError(urls)
 
 with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
-    ctx = pw.chromium.launch_persistent_context(tmp, executable_path=chromium, headless=True, viewport={'width': 1100, 'height': 900}, args=[
+    ctx = pw.chromium.launch_persistent_context(tmp, executable_path=chromium, headless=False, viewport={'width': 1100, 'height': 900}, args=['--headless=new', 
         f'--disable-extensions-except={ext}', f'--load-extension={ext}', OFFLINE])
     ctx.set_default_timeout(8000)
     outside = []
@@ -175,7 +176,7 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
     # A two-hour transcript must not freeze the page.
     talk = ['engine turbo gearbox torque', 'butter flour oven dough', 'goalkeeper striker penalty derby']
     big = '\n'.join(f'{t // 3600}:{t // 60 % 60:02}:{t % 60:02} just really {talk[t // 600 % 3]} think so honestly number{t}' for t in range(0, 7200, 5))
-    open_source(page); page.click('#clear'); page.uncheck('#model'); page.fill('#raw', big)
+    open_source(page); page.click('#clear'); page.uncheck('#model'); page.evaluate("t => { document.getElementById('raw').value = t }", big)
     started = time.time(); page.click('#run'); expect(titles).to_have_count(12)
     print('ok two hours by word matching in', round((time.time() - started) * 1000), 'ms including rendering')
     open_source(page); page.check('#model'); started = time.time(); page.click('#run'); expect(page.locator('#cancel')).to_be_visible()
@@ -197,7 +198,7 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
 with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
     broken = Path(tmp) / 'extension'
     shutil.copytree(ext, broken, ignore=shutil.ignore_patterns('model'))
-    ctx = pw.chromium.launch_persistent_context(str(Path(tmp) / 'profile'), executable_path=chromium, headless=True, args=[
+    ctx = pw.chromium.launch_persistent_context(str(Path(tmp) / 'profile'), executable_path=chromium, headless=False, args=['--headless=new', 
         f'--disable-extensions-except={broken}', f'--load-extension={broken}', OFFLINE])
     worker = ctx.service_workers[0] if ctx.service_workers else ctx.wait_for_event('serviceworker', timeout=5000)
     page = ctx.new_page(); page.goto(worker.url.replace('launch.js', 'desk.html'))
